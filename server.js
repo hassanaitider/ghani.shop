@@ -65,6 +65,7 @@ const SOLARGLOW_COUNTRIES = ['CI', 'SN', 'GN'];
 const SACS_COUNTRIES = ['CI', 'SN', 'CM', 'CF', 'TD', 'GA', 'CG', 'GQ', 'CD', 'ML', 'BF'];
 const SACS_PRICE_CFA = 19999;
 const SACS_CD_PRICE = 33999; // DR Congo: price printed in its infographic, in Congolese francs
+const SACS_COVER = '/media/sacs-pvc/cover.webp'; // card + product page main photo
 const SACS_COMPARE_CFA = 29999; // "usual price" shown crossed out
 // 3 offers (qty = number of packs of 2): 2 bags 19999, 4 bags 35999, 6 bags 47999 CFA, expressed as exact percentages off the unit price
 function SACS_BUNDLES(labels) {
@@ -226,6 +227,11 @@ function startupSync() {
     if (p.id === 'sacs-pvc' && !p.offersV1) { p.offersV1 = true; p.bundles = SACS_BUNDLES(); p.stock = 50; }
   });
 
+  // main photo (card + top of the product page) for products created before it existed (once)
+  db.products.forEach(function (p) {
+    if (p.id === 'sacs-pvc' && !p.coverV1) { p.coverV1 = true; if (!p.image) p.image = SACS_COVER; }
+  });
+
   // DR Congo: price matches its infographic (once)
   db.products.forEach(function (p) {
     if (p.id === 'sacs-pvc' && p.countryCode === 'CD' && !p.priceCdV1) { p.priceCdV1 = true; p.price = SACS_CD_PRICE; p.compare = Math.round(SACS_CD_PRICE * 1.5); }
@@ -266,7 +272,7 @@ function startupSync() {
       id: 'sacs-pvc', countryCode: code, categoryId: cat ? cat.id : null, active: true, rich: false, offersV1: true, compareV1: true, enV1: true, priceGnV1: true,
       name: 'Pack of 2 clear PVC storage bags', nameFr: '',
       description: 'Pack of 2 giant (38x24x32 cm) transparent PVC storage bags. Waterproof, rigid and foldable. Pay on delivery.', descriptionFr: '',
-      image: '', imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
+      image: SACS_COVER, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
       bundles: SACS_BUNDLES(['2 bags', '4 bags', '6 bags']), crossSellIds: [], landing: SACS_EN_LANDING(code), imgV2: sacsHasImages(code),
       stock: 50, price: price, compare: Math.round(price * 1.5), shipping: 0, freeShippingQty: 1
     });
@@ -289,7 +295,7 @@ function startupSync() {
       name: 'Pack of 2 clear PVC storage bags', nameFr: 'Pack de 2 sacs de rangement PVC transparents',
       description: 'Pack of 2 giant (38x24x32 cm) transparent PVC storage bags. Waterproof, rigid and foldable. Cash on delivery.',
       descriptionFr: 'Lot de 2 sacs de rangement géants (38x24x32 cm) en PVC épais, 100% transparents, étanches, rigides et pliables. Paiement à la livraison.',
-      image: '', imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
+      image: SACS_COVER, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
       bundles: SACS_BUNDLES(), offersV1: true, priceGnV1: true, priceCdV1: true, crossSellIds: [],
       landing: SACS_LANDING(code), imgV2: sacsHasImages(code),
       stock: 50, price: price, compare: compareP, compareV1: true, shipping: 0, freeShippingQty: 1
