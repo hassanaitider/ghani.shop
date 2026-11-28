@@ -168,7 +168,7 @@
     state.qty = Math.min(state.qty, Math.max(1, stockLeft()));
   }
   // Title and primary image come first, then the description. SolarGlow keeps its full marketing page.
-  let contentFor = null;
+  let contentFor = null, viewedFor = null, checkoutTracked = false;
   function renderProductContent() {
     const p = state.product; if (!p) return;
     document.body.classList.toggle('plain', !p.rich);
@@ -183,6 +183,7 @@
     }
     if (!p.rich) { $('.hero__info h1').textContent = p.name; $('.hero__info .lead').textContent = p.description || ''; }
     contentFor = p.id;
+    if (viewedFor !== p.id) { viewedFor = p.id; trackPixel('ViewContent', { content_ids: [p.id], content_name: p.name, content_type: 'product', value: p.price, currency: state.cur }); }
     renderGallery();
   }
   let sizeSig = '';
@@ -396,6 +397,7 @@
   let lastOrder = null;
   function success(d) {
     lastOrder = d.order; if (state.product) state.product.stock = d.stock; renderStock();
+    trackPixel('Purchase', { value: d.order.amounts.total, currency: d.order.currency, content_ids: [state.product && state.product.id], content_type: 'product', num_items: d.order.qty }, 'order-' + d.order.id);
     renderConfirm();
     $('#orderForm').hidden = true; $('#confirm').hidden = false;
     $('#confirm').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -449,6 +451,12 @@
     const form = $('#orderForm');
     form.addEventListener('input', function (e) { const f = e.target.closest('.field'); if (f) f.classList.remove('invalid'); });
     form.addEventListener('submit', submit);
+    form.addEventListener('focusin', function () {
+      if (checkoutTracked || !state.product) return;
+      checkoutTracked = true;
+      const q = currentQuote();
+      trackPixel('InitiateCheckout', { value: q.total, currency: q.currency, content_ids: [state.product.id], content_type: 'product', num_items: q.qty });
+    });
     $('#again').addEventListener('click', function () {
       form.reset(); state.cross.clear(); state.addons.clear(); state.qty = 1; sizeSig = ''; lastOrder = null;
       renderCountries(); $('#confirm').hidden = true; form.hidden = false;

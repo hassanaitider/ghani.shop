@@ -6,7 +6,7 @@
   const REGIONS = ['central', 'africa', 'eeurope', 'other'];
   const INACTIVE = ['cancelled', 'returned'];
 
-  const S = { token: null, orders: [], countries: [], categories: [], products: [], rates: {}, open: null, editing: null, editingProduct: null, catCountry: '', prodCountry: '', tab: 'dashboard' };
+  const S = { token: null, orders: [], countries: [], categories: [], products: [], rates: {}, settings: {}, open: null, editing: null, editingProduct: null, catCountry: '', prodCountry: '', tab: 'dashboard' };
   try { S.token = sessionStorage.getItem('gs_admin'); } catch (e) { /* ignore */ }
 
   function esc(v) {
@@ -61,7 +61,7 @@
   }
   function load() {
     return api('GET', '/api/admin/data').then(function (d) {
-      S.orders = d.orders; S.rates = d.rates || {}; applySnap(d);
+      S.orders = d.orders; S.rates = d.rates || {}; S.settings = d.settings || {}; applySnap(d);
       renderAll();
     });
   }
@@ -153,6 +153,7 @@
 
   function renderSettings() {
     if (document.activeElement && $('#settings').contains(document.activeElement)) return;
+    $('#metaPixelId').value = S.settings.metaPixelId || '';
     $('#rates').innerHTML = Object.keys(GS.CURRENCIES).filter(function (c) { return c !== 'EUR'; }).map(function (c) {
       return '<label>' + c + '<input type="number" step="any" min="0" data-cur="' + c + '" value="' + GS.rateOf(c, S.rates) + '"' + (GS.CURRENCIES[c].fixed ? ' disabled title="Fixed (EUR peg)"' : '') + '></label>';
     }).join('');
@@ -161,8 +162,8 @@
     e.preventDefault();
     const rates = {};
     $$('#rates input:not(:disabled)').forEach(function (i) { rates[i.dataset.cur] = Number(i.value); });
-    api('PUT', '/api/admin/settings', { rates: rates }).then(function (d) {
-      S.rates = d.rates; toast(t('a.set.saved'));
+    api('PUT', '/api/admin/settings', { rates: rates, metaPixelId: $('#metaPixelId').value.trim() }).then(function (d) {
+      S.rates = d.rates; S.settings = d.settings || {}; toast(t('a.set.saved'));
     }).catch(function () {});
   });
 

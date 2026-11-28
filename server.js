@@ -38,7 +38,7 @@ const SECRET = crypto.createHash('sha256').update('ghani-shop-session:' + ADMIN_
    categories: { id, countryCode, en, fr, order, active }               (one independent list per country)
    products:   { id, countryCode, categoryId, name, description, image, colorOptions, rich,
                  price, compare, shipping, freeShippingQty, stock, active }  (prices in the country's currency) */
-let db = { rates: {}, orders: [], seq: 0, countries: [], categories: [], products: [] };
+let db = { rates: {}, orders: [], seq: 0, countries: [], categories: [], products: [], settings: {} };
 if (fs.existsSync(DB_FILE)) {
   try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); }
   catch (e) { console.error('Could not read store.json, starting empty:', e.message); }
@@ -170,6 +170,8 @@ function addCountry(code, slug) {
 
 function startupSync() {
   const added = [];
+  if (!db.settings || typeof db.settings !== 'object') db.settings = {};
+  if (db.settings.metaPixelId === undefined) db.settings.metaPixelId = '964436486676478'; // default Meta Pixel; editable (or clearable) from the admin
   if (!db.countries.length) STARTER_COUNTRIES.forEach(function (code) {
     const t = TARGET_COUNTRIES.find(function (x) { return x[0] === code; });
     if (addCountry(code, t ? t[1] : code.toLowerCase())) added.push(code);
@@ -348,7 +350,7 @@ const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://connect.facebook.net; connect-src 'self' https://www.facebook.com https://connect.facebook.net; frame-ancestors 'none'"
 };
 
 function send(res, status, body, headers) {
@@ -804,6 +806,8 @@ async function handleApi(req, res, url) {
       return json(res, 200, { countries: db.countries.filter(function (c) { return c.active; }).map(publicCountry) });
     }
 
+    if (route === 'GET /api/pixel') return json(res, 200, { id: db.settings.metaPixelId || '' });
+
     if (route === 'GET /api/config') {
       const slug = clean(url.searchParams.get('country'), 30).toLowerCase();
       if (!slug) return json(res, 200, { rates: db.rates });
@@ -864,7 +868,7 @@ async function handleApi(req, res, url) {
         catch (e) { console.error('image translate failed:', e.message); return json(res, e.code === 'gif' ? 415 : 502, { error: e.code || 'translate_failed' }); }
       }
 
-      if (route === 'GET /api/admin/data') return json(res, 200, Object.assign({ orders: db.orders, rates: db.rates }, snapshot()));
+      if (route === 'GET /api/admin/data') return json(res, 200, Object.assign({ orders: db.orders, rates: db.rates, settings: db.settings }, snapshot()));
 
       if (route === 'PUT /api/admin/settings') {
         const b = await readBody(req);
@@ -876,8 +880,13 @@ async function handleApi(req, res, url) {
             }
           });
         }
+        if (b.metaPixelId !== undefined) {
+          const id = clean(b.metaPixelId, 30);
+          if (id && !/^\d{8,20}$/.test(id)) return json(res, 400, { error: 'bad_pixel' });
+          db.settings.metaPixelId = id;
+        }
         save();
-        return json(res, 200, { rates: db.rates });
+        return json(res, 200, { rates: db.rates, settings: db.settings });
       }
 
       /* countries */
