@@ -337,7 +337,7 @@ function startupSync() {
 
   // "Socket wrench": add the customer reviews to products created before they existed (once)
   db.products.forEach(function (p) {
-    if (p.id === SOCKET_WRENCH.id && !p.swReviewsV1) { p.swReviewsV1 = true; p.reviews = SOCKET_WRENCH.reviews; }
+    if (p.id === SOCKET_WRENCH.id && !p.swReviewsV2) { p.swReviewsV2 = true; p.reviews = SOCKET_WRENCH.reviews; }
   });
 
   // "Socket wrench" ad landing page: one product per country, once per country (never re-created if the admin deletes it)
@@ -361,7 +361,7 @@ function startupSync() {
         { qty: 2, off: offer(2, m.prices[1]), label: fr ? '2 pièces' : '2 pieces' },
         { qty: 3, off: offer(3, m.prices[2]), label: fr ? '3 pièces' : '3 pieces' }
       ],
-      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV1: true,
+      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV2: true,
       landing: SOCKET_WRENCH.blocks.map(function (b) { return { title: b.title, text: b.text, media: b.media, titleFr: b.titleFr, textFr: b.textFr, mediaFr: '' }; }),
       stock: 500, price: unit, compare: 0, shipping: 0, freeShippingQty: 1
     });

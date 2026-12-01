@@ -167,14 +167,14 @@ module.exports = {
 };
 
 /* Customer reviews shown under the landing blocks, exactly as supplied (original English text + French translation).
-   `stars` is only set where the source gave a rating; `badge` carries what the source said about the reviewer
+   `stars` is the rating shown for each review (5 for all, as confirmed by the shop owner); `badge` carries what the source said about the reviewer
    (repeat buyer / free product). No "verified purchase" claim is made. */
 module.exports.reviews = [
-  { name: 'A***a', country: 'Zimbabwe', date: '2026-10-13', badge: 'Repeat buyer', badgeFr: 'Client fidèle',
+  { name: 'A***a', stars: 5, country: 'Zimbabwe', date: '2026-10-13', badge: 'Repeat buyer', badgeFr: 'Client fidèle',
     text: 'reall loved this', textFr: 'J’ai vraiment adoré.' },
-  { name: 'A***E', country: 'Senegal', countryFr: 'Sénégal', date: '2026-09-17',
+  { name: 'A***E', stars: 5, country: 'Senegal', countryFr: 'Sénégal', date: '2026-09-17',
     text: 'excellent', textFr: 'Excellent.' },
-  { name: '****a', country: 'DR Congo', countryFr: 'RDC', date: '2024-05-09', badge: 'Repeat buyer', badgeFr: 'Client fidèle',
+  { name: '****a', stars: 5, country: 'DR Congo', countryFr: 'RDC', date: '2024-05-09', badge: 'Repeat buyer', badgeFr: 'Client fidèle',
     text: 'An excellent manufacturer that uses high-quality chromium vanadium steel material and produces well, which can be recommended.',
     textFr: 'Un excellent fabricant qui utilise un acier chrome-vanadium de haute qualité et produit bien ; recommandable.' },
   { name: 'SlowHorse', country: 'Tanzania', date: '2026-08-26', stars: 5, badge: 'Review of a free product', badgeFr: 'Avis sur un produit offert',
