@@ -29,9 +29,9 @@ module.exports = {
     "KE": {
       "currency": "KES",
       "prices": [
-        4700,
-        8300,
-        11100
+        5200,
+        9360,
+        12480
       ]
     },
     "UG": {
@@ -177,7 +177,7 @@ module.exports.reviews = [
   { name: '****a', stars: 5, country: 'DR Congo', countryFr: 'RDC', date: '2024-05-09', badge: 'Repeat buyer', badgeFr: 'Client fidèle',
     text: 'An excellent manufacturer that uses high-quality chromium vanadium steel material and produces well, which can be recommended.',
     textFr: 'Un excellent fabricant qui utilise un acier chrome-vanadium de haute qualité et produit bien ; recommandable.' },
-  { name: 'SlowHorse', country: 'Tanzania', date: '2026-08-26', stars: 5,
+  { name: 'S*******e', country: 'Tanzania', date: '2026-08-26', stars: 5,
     title: 'More Substantial Than I Expected', titleFr: 'Plus solide que prévu',
     variant: 'Universal Socket + Connecting Rod', variantFr: 'Douille universelle + tige de liaison',
     text: 'This adjustable, universal socket is surprisingly sturdy. It’s well-finished and works smoothly.',

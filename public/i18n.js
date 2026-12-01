@@ -789,7 +789,7 @@ window.i18n = (function () {
   }
   function set(l) {
     lang = l === 'en' ? 'en' : 'fr';
-    try { localStorage.setItem('gs_lang', lang); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('gs_lang', lang); sessionStorage.setItem('gs_lang_manual', '1'); } catch (e) { /* ignore */ }
     apply();
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
@@ -797,8 +797,9 @@ window.i18n = (function () {
   function forCountry(l) {
     let manual = false;
     try { manual = !!sessionStorage.getItem('gs_lang_manual'); } catch (e) { /* ignore */ }
-    if (manual || l !== 'fr' || lang === 'fr') return;
-    lang = 'fr'; apply();
+    const want = l === 'fr' ? 'fr' : 'en'; // English-speaking countries open in English
+    if (manual || lang === want) return;
+    lang = want; apply();
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
   return { t: t, apply: apply, set: set, forCountry: forCountry, get: function () { return lang; } };

@@ -345,9 +345,17 @@ function startupSync() {
     }
   });
 
+  // "Socket wrench" in Kenya: 5 200 KSh, 2 pieces -10%, 3 pieces -20% (once)
+  db.products.forEach(function (p) {
+    const m = SOCKET_WRENCH.markets.KE;
+    if (p.id === SOCKET_WRENCH.id && p.countryCode === 'KE' && !p.swKePriceV1) {
+      p.swKePriceV1 = true; p.price = m.prices[0]; p.bundles = swBundles('KE', m.prices);
+    }
+  });
+
   // "Socket wrench": add the customer reviews to products created before they existed (once)
   db.products.forEach(function (p) {
-    if (p.id === SOCKET_WRENCH.id && !p.swReviewsV3) { p.swReviewsV3 = true; p.reviews = SOCKET_WRENCH.reviews; }
+    if (p.id === SOCKET_WRENCH.id && !p.swReviewsV4) { p.swReviewsV4 = true; p.reviews = SOCKET_WRENCH.reviews; }
   });
 
   // "Socket wrench" ad landing page: one product per country, once per country (never re-created if the admin deletes it)
@@ -364,7 +372,7 @@ function startupSync() {
       description: SOCKET_WRENCH.description, descriptionFr: SOCKET_WRENCH.descriptionFr,
       image: SOCKET_WRENCH.image, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
       bundles: swBundles(code, m.prices),
-      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV3: true, swPriceV2: true,
+      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV4: true, swPriceV2: true, swKePriceV1: true,
       landing: SOCKET_WRENCH.blocks.map(function (b) { return { title: b.title, text: b.text, media: b.media, titleFr: b.titleFr, textFr: b.textFr, mediaFr: '' }; }),
       stock: 500, price: unit, compare: 0, shipping: 0, freeShippingQty: 1
     });
