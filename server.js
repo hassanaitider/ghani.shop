@@ -330,7 +330,12 @@ function startupSync() {
     added.push(code + ':sacs-pvc');
   });
 
-  // "Socket wrench" ad landing page: one unlisted product per country, once per country (never re-created if the admin deletes it)
+  // "Socket wrench" is now listed in the country shops next to the other products (once, for products seeded as unlisted)
+  db.products.forEach(function (p) {
+    if (p.id === SOCKET_WRENCH.id && !p.swListedV1) { p.swListedV1 = true; p.unlisted = false; }
+  });
+
+  // "Socket wrench" ad landing page: one product per country, once per country (never re-created if the admin deletes it)
   Object.keys(SOCKET_WRENCH.markets).forEach(function (code) {
     const c = findCountry(code), m = SOCKET_WRENCH.markets[code];
     if (!c || c.swSeeded || c.currency !== m.currency) return;
@@ -342,7 +347,7 @@ function startupSync() {
     const fr = GS.isFrancophone(code);
     const cat = findCategory(code.toLowerCase() + '-gadgets') || categoriesOf(code)[0];
     db.products.push({
-      id: SOCKET_WRENCH.id, countryCode: code, categoryId: cat ? cat.id : null, active: true, unlisted: true, rich: false,
+      id: SOCKET_WRENCH.id, countryCode: code, categoryId: cat ? cat.id : null, active: true, unlisted: false, swListedV1: true, rich: false,
       name: SOCKET_WRENCH.name, nameFr: SOCKET_WRENCH.nameFr,
       description: SOCKET_WRENCH.description, descriptionFr: SOCKET_WRENCH.descriptionFr,
       image: SOCKET_WRENCH.image, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
