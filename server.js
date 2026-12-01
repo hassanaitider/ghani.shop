@@ -335,6 +335,16 @@ function startupSync() {
     if (p.id === SOCKET_WRENCH.id && !p.swListedV1) { p.swListedV1 = true; p.unlisted = false; }
   });
 
+  // "Socket wrench" in CFA countries: new price 28 000 FCFA, 2 pieces -10%, 3 pieces -20% (once)
+  db.products.forEach(function (p) {
+    const m = SOCKET_WRENCH.markets[p.countryCode];
+    if (p.id === SOCKET_WRENCH.id && m && !p.swPriceV2) {
+      p.swPriceV2 = true;
+      const c = findCountry(p.countryCode), cur = GS.CURRENCIES[c && c.currency];
+      if (cur && cur.fixed) { p.price = m.prices[0]; p.bundles = swBundles(p.countryCode, m.prices); }
+    }
+  });
+
   // "Socket wrench": add the customer reviews to products created before they existed (once)
   db.products.forEach(function (p) {
     if (p.id === SOCKET_WRENCH.id && !p.swReviewsV3) { p.swReviewsV3 = true; p.reviews = SOCKET_WRENCH.reviews; }
@@ -347,21 +357,14 @@ function startupSync() {
     c.swSeeded = true;
     if (findProduct(code, SOCKET_WRENCH.id)) return;
     const unit = m.prices[0];
-    // 2 and 3 pieces: exact fixed totals, expressed as a percentage off the unit price (4 decimals)
-    const offer = function (qty, total) { return Math.round((1 - total / (unit * qty)) * 1e6) / 1e4; };
-    const fr = GS.isFrancophone(code);
     const cat = findCategory(code.toLowerCase() + '-gadgets') || categoriesOf(code)[0];
     db.products.push({
       id: SOCKET_WRENCH.id, countryCode: code, categoryId: cat ? cat.id : null, active: true, unlisted: false, swListedV1: true, rich: false,
       name: SOCKET_WRENCH.name, nameFr: SOCKET_WRENCH.nameFr,
       description: SOCKET_WRENCH.description, descriptionFr: SOCKET_WRENCH.descriptionFr,
       image: SOCKET_WRENCH.image, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
-      bundles: [
-        { qty: 1, off: 0, label: fr ? '1 pièce' : '1 piece' },
-        { qty: 2, off: offer(2, m.prices[1]), label: fr ? '2 pièces' : '2 pieces' },
-        { qty: 3, off: offer(3, m.prices[2]), label: fr ? '3 pièces' : '3 pieces' }
-      ],
-      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV3: true,
+      bundles: swBundles(code, m.prices),
+      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV3: true, swPriceV2: true,
       landing: SOCKET_WRENCH.blocks.map(function (b) { return { title: b.title, text: b.text, media: b.media, titleFr: b.titleFr, textFr: b.textFr, mediaFr: '' }; }),
       stock: 500, price: unit, compare: 0, shipping: 0, freeShippingQty: 1
     });
@@ -398,6 +401,20 @@ function visibleProducts(code) {
     const cat = findCategory(p.categoryId);
     return p.active && (!cat || cat.active);
   });
+}
+// Socket wrench quantity offers (1 / 2 / 3 pieces) from the market's exact totals, as a percentage off the unit price.
+// A whole percentage would be rounded to the currency step at checkout, so it is nudged by 0.0001 to keep the exact total.
+function swBundles(code, prices) {
+  const unit = prices[0], fr = GS.isFrancophone(code);
+  const offer = function (qty, total) {
+    const o = Math.round((1 - total / (unit * qty)) * 1e6) / 1e4;
+    return o > 0 && Number.isInteger(o) ? o + 0.0001 : o;
+  };
+  return [
+    { qty: 1, off: 0, label: fr ? '1 pièce' : '1 piece' },
+    { qty: 2, off: offer(2, prices[1]), label: fr ? '2 pièces' : '2 pieces' },
+    { qty: 3, off: offer(3, prices[2]), label: fr ? '3 pièces' : '3 pieces' }
+  ];
 }
 // The shop lists skip unlisted products (ad landing pages); a product page asks for its own id to get it back.
 function configProducts(code, wantedId) {
