@@ -6,6 +6,18 @@ const crypto = require('crypto');
 const GS = require('./public/shared.js');
 const SOCKET_WRENCH = require('./socket-wrench-data.js'); // ad-landing product (data only)
 const SW_COUNTRIES = ['KE', 'TZ', 'UG']; // Swahili-speaking markets: the product page offers a Swahili version there
+// Swahili captions for the transparent-bag landing page (Kenya, Tanzania, Uganda). The infographics themselves stay in English;
+// these captions show next to each of the 3 images when the visitor picks Swahili. Texts come from the transparent-bag Swahili captions.
+const SACS_SW = {
+  name: 'Pakiti ya mifuko 2 ya PVC ya uwazi ya kuhifadhia',
+  description: 'Pakiti ya mifuko 2 mikubwa (38x24x32 cm) ya PVC ya uwazi. Haipitishi maji, ni migumu na inakunjika. Lipa ukipokea.',
+  bundles: ['Mifuko 2', 'Mifuko 4', 'Mifuko 6'],
+  landing: [
+    { title: 'Ona unachohitaji kwa mtazamo mmoja', text: 'Pande wazi zinakusaidia kutambua vitu ulivyohifadhi bila kufungua kila mfuko wala kutafuta kwenye rundo.' },
+    { title: 'Kutoka kwenye mrundikano hadi nafasi nadhifu', text: 'Weka vitu vyako pamoja na rahisi kufikia badala ya kuviacha kwenye rundo lisilo nadhifu.' },
+    { title: 'Ukubwa unaofaa, unakunjika ukiwa hautumiki', text: 'Kwa takriban sentimita 38 × 24 × 32, unaweza kupanga nguo zilizokunjwa, blanketi, vinyago, vitabu na mahitaji mengine ya nyumbani. Ukiwa mtupu, ukunje uwe bapa na uuweke pembeni ili kuokoa nafasi.' }
+  ]
+};
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -302,7 +314,8 @@ function startupSync() {
       description: 'Pack of 2 giant (38x24x32 cm) transparent PVC storage bags. Waterproof, rigid and foldable. Pay on delivery.', descriptionFr: '',
       image: SACS_COVER, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
       bundles: SACS_BUNDLES(['2 bags', '4 bags', '6 bags']), crossSellIds: [], landing: SACS_EN_LANDING(code), imgV2: sacsHasImages(code),
-      stock: 50, price: price, compare: Math.round(price * 1.5), shipping: 0, freeShippingQty: 1
+      stock: 50, price: price, compare: Math.round(price * 1.5), shipping: 0, freeShippingQty: 1,
+      sacsSwV1: true, sw: SW_COUNTRIES.indexOf(code) >= 0 ? SACS_SW : null
     });
     added.push(code + ':sacs-pvc-en');
   });
@@ -352,6 +365,11 @@ function startupSync() {
     if (p.id === SOCKET_WRENCH.id && p.countryCode === 'KE' && !p.swKePriceV1) {
       p.swKePriceV1 = true; p.price = m.prices[0]; p.bundles = swBundles('KE', m.prices);
     }
+  });
+
+  // Transparent bag in Kenya, Tanzania and Uganda: Swahili captions (once)
+  db.products.forEach(function (p) {
+    if (p.id === 'sacs-pvc' && !p.sacsSwV1) { p.sacsSwV1 = true; if (SW_COUNTRIES.indexOf(p.countryCode) >= 0) p.sw = SACS_SW; }
   });
 
   // "Socket wrench" Swahili texts for Kenya, Tanzania and Uganda (once)
