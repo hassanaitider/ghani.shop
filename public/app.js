@@ -147,6 +147,7 @@
     $$('[data-eur]').forEach(function (el) { el.textContent = eurText(Number(el.dataset.eur)); });
     const q = quoteFor(1);
     $$('[data-price]').forEach(function (el) { el.textContent = fmt(el.dataset.price === 'compare' ? q.compareUnit : q.unit); });
+    const was = $('.pricebox__was'); if (was) was.style.display = q.compareUnit > q.unit ? '' : 'none'; // no usual price set: hide the row
     $('#saveTag').textContent = q.compareUnit > q.unit ? t('price.save', { p: Math.round((1 - q.unit / q.compareUnit) * 100) }) : '';
     renderCross(); renderBundles(); renderSummary();
   }
@@ -242,7 +243,7 @@
     if (state.country) a.href = '/' + state.country.slug;
   }
   function loadConfig() {
-    return fetch('/api/config?country=' + encodeURIComponent(SLUG), { cache: 'no-store' }).then(function (r) {
+    return fetch('/api/config?country=' + encodeURIComponent(SLUG) + '&product=' + encodeURIComponent(PID), { cache: 'no-store' }).then(function (r) {
       if (r.status === 404) { location.replace('/'); throw new Error('unknown country'); }
       return r.json();
     }).then(function (c) {

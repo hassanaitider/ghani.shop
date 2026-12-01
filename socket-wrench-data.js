@@ -1,0 +1,167 @@
+'use strict';
+/* "Socket wrench" ad landing page: product data for the country catalogs.
+   Prices (1 / 2 / 3 pieces, local currency), texts (EN / FR) and images come from the page's own price list and copy.
+   The product is UNLISTED: it never shows in the country shop lists, only on /socket-wrench and /<country>/socket-wrench. */
+module.exports = {
+  "id": "socket-wrench",
+  "image": "/media/socket-wrench/main.webp",
+  "name": "Multi-function universal wrench for drills",
+  "nameFr": "Clé universelle multifonction pour perceuse",
+  "description": "Rusty or rounded bolt? Loosen it in seconds. One universal wrench for your drill. Save time and effort. Pay on delivery.",
+  "descriptionFr": "Vis rouillée ou arrondie ? Dévissez-la en quelques secondes. Une clé universelle pour votre perceuse. Gagnez du temps, sans effort. Paiement à la livraison.",
+  "markets": {
+    "TZ": {
+      "currency": "TZS",
+      "prices": [
+        60600,
+        108999,
+        145300
+      ]
+    },
+    "ZM": {
+      "currency": "ZMW",
+      "prices": [
+        770,
+        1389,
+        1850
+      ]
+    },
+    "KE": {
+      "currency": "KES",
+      "prices": [
+        4700,
+        8300,
+        11100
+      ]
+    },
+    "UG": {
+      "currency": "UGX",
+      "prices": [
+        157500,
+        283500,
+        378000
+      ]
+    },
+    "SN": {
+      "currency": "XOF",
+      "prices": [
+        25500,
+        45999,
+        61300
+      ]
+    },
+    "CI": {
+      "currency": "XOF",
+      "prices": [
+        25500,
+        45999,
+        61300
+      ]
+    },
+    "ML": {
+      "currency": "XOF",
+      "prices": [
+        25500,
+        45999,
+        61300
+      ]
+    },
+    "CM": {
+      "currency": "XAF",
+      "prices": [
+        25500,
+        45999,
+        61300
+      ]
+    },
+    "CG": {
+      "currency": "XAF",
+      "prices": [
+        25500,
+        45999,
+        61300
+      ]
+    },
+    "GA": {
+      "currency": "XAF",
+      "prices": [
+        25500,
+        45999,
+        61300
+      ]
+    },
+    "BF": {
+      "currency": "XOF",
+      "prices": [
+        25500,
+        45999,
+        61300
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "media": "/media/socket-wrench/problem-1-hd.webp",
+      "title": "Stuck in the engine, out of patience",
+      "text": "In a tight space, a regular wrench can't find a grip and costs you precious time.",
+      "titleFr": "Coincé dans le moteur, à bout de patience",
+      "textFr": "Dans un espace étroit, une clé classique ne trouve pas la prise et vous fait perdre un temps précieux."
+    },
+    {
+      "media": "/media/socket-wrench/problem-2-hd.webp",
+      "title": "The wrench slips on rust",
+      "text": "On a rusty bolt, a flat wrench slides, rounds off the corners and makes the job even harder.",
+      "titleFr": "La clé patine sur la rouille",
+      "textFr": "Sur un boulon rouillé, la clé plate glisse, arrondit les angles et rend le démontage encore plus difficile."
+    },
+    {
+      "media": "/media/socket-wrench/problem-3-hd.webp",
+      "title": "Damaged part, job to redo",
+      "text": "One slip is enough to scar the metal: the part needs replacing and the repair drags on.",
+      "titleFr": "Pièce abîmée, travail à refaire",
+      "textFr": "Un seul dérapage suffit à marquer le métal : la pièce est à remplacer et la réparation s'éternise."
+    },
+    {
+      "media": "/media/socket-wrench/solution-1-hd.webp",
+      "title": "A firm grip on every nut",
+      "text": "Its inner jaws close around the nut on all sides, biting where a regular wrench slips, even on a worn corner.",
+      "titleFr": "Une prise ferme sur chaque écrou",
+      "textFr": "Ses mâchoires intérieures enserrent l'écrou de tous les côtés pour mordre là où une clé classique glisse, même sur un angle usé."
+    },
+    {
+      "media": "/media/socket-wrench/demo-hd.webp",
+      "title": "See it in action",
+      "text": "The knurled sleeve gives a secure hold and the jaws adapt to the nut, so you never hunt for the right size.",
+      "titleFr": "Voyez-la en action",
+      "textFr": "Le manchon moleté assure une bonne prise en main et les mâchoires s'adaptent à l'écrou : plus besoin de chercher la bonne taille."
+    },
+    {
+      "media": "/media/socket-wrench/solution-2-hd.webp",
+      "title": "Drill or ratchet: your choice",
+      "text": "Fit it on a drill for speed, or on a ratchet for tight spots: car engines, bike cranks, small repairs around the house.",
+      "titleFr": "Perceuse ou cliquet : vous choisissez",
+      "textFr": "Montez-la sur une perceuse pour aller vite, ou sur un cliquet pour les endroits serrés : moteur de voiture, pédalier de vélo, petites réparations de la maison."
+    },
+    {
+      "media": "/media/socket-wrench/compare-before.webp",
+      "title": "Before: a full box",
+      "text": "Sockets of every size to sort, search and carry.",
+      "titleFr": "Avant : caisse pleine",
+      "textFr": "Des douilles de chaque taille à trier, chercher et transporter."
+    },
+    {
+      "media": "/media/socket-wrench/compare-after.webp",
+      "title": "After: one wrench",
+      "text": "One compact wrench, ready for all your bolts.",
+      "titleFr": "Après : une seule clé",
+      "textFr": "Une seule clé compacte, prête pour tous vos boulons."
+    },
+    {
+      "media": "",
+      "title": "Why choose it",
+      "text": "• Rusty or damaged bolts: Grips where others slip.\n• Fits on your drill: Loosen with no effort.\n• One wrench, all sizes: No toolbox needed.\n• Tough and compact: Stores anywhere.",
+      "titleFr": "Pourquoi l'adopter",
+      "textFr": "• Vis rouillées ou abîmées : Elle agrippe là où les autres glissent.\n• Se monte sur la perceuse : Dévissez sans effort.\n• Une clé, toutes les tailles : Plus besoin de caisse à outils.\n• Robuste et compacte : Elle se range partout."
+    }
+  ]
+};

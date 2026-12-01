@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const GS = require('./public/shared.js');
+const SOCKET_WRENCH = require('./socket-wrench-data.js'); // unlisted ad-landing product (data only)
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -124,7 +125,7 @@ const TARGET_COUNTRIES = [
   ['CZ', 'czech-republic'], ['FR', 'france'], ['DE', 'germany'], ['GR', 'greece'], ['HU', 'hungary'], ['IT', 'italy'],
   ['MK', 'north-macedonia'], ['PL', 'poland'], ['PT', 'portugal'], ['RO', 'romania']
 ];
-const RESERVED_SLUGS = ['admin', 'api', 'media'];
+const RESERVED_SLUGS = ['admin', 'api', 'media', 'socket-wrench'];
 const REGIONS = ['central', 'africa', 'eeurope', 'other'];
 
 function flagOf(code) {
@@ -328,6 +329,34 @@ function startupSync() {
     });
     added.push(code + ':sacs-pvc');
   });
+
+  // "Socket wrench" ad landing page: one unlisted product per country, once per country (never re-created if the admin deletes it)
+  Object.keys(SOCKET_WRENCH.markets).forEach(function (code) {
+    const c = findCountry(code), m = SOCKET_WRENCH.markets[code];
+    if (!c || c.swSeeded || c.currency !== m.currency) return;
+    c.swSeeded = true;
+    if (findProduct(code, SOCKET_WRENCH.id)) return;
+    const unit = m.prices[0];
+    // 2 and 3 pieces: exact fixed totals, expressed as a percentage off the unit price (4 decimals)
+    const offer = function (qty, total) { return Math.round((1 - total / (unit * qty)) * 1e6) / 1e4; };
+    const fr = GS.isFrancophone(code);
+    const cat = findCategory(code.toLowerCase() + '-gadgets') || categoriesOf(code)[0];
+    db.products.push({
+      id: SOCKET_WRENCH.id, countryCode: code, categoryId: cat ? cat.id : null, active: true, unlisted: true, rich: false,
+      name: SOCKET_WRENCH.name, nameFr: SOCKET_WRENCH.nameFr,
+      description: SOCKET_WRENCH.description, descriptionFr: SOCKET_WRENCH.descriptionFr,
+      image: SOCKET_WRENCH.image, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
+      bundles: [
+        { qty: 1, off: 0, label: fr ? '1 pièce' : '1 piece' },
+        { qty: 2, off: offer(2, m.prices[1]), label: fr ? '2 pièces' : '2 pieces' },
+        { qty: 3, off: offer(3, m.prices[2]), label: fr ? '3 pièces' : '3 pieces' }
+      ],
+      crossSellIds: [],
+      landing: SOCKET_WRENCH.blocks.map(function (b) { return { title: b.title, text: b.text, media: b.media, titleFr: b.titleFr, textFr: b.textFr, mediaFr: '' }; }),
+      stock: 500, price: unit, compare: 0, shipping: 0, freeShippingQty: 1
+    });
+    added.push(code + ':socket-wrench');
+  });
   save();
   if (added.length) console.log('Added countries: ' + added.join(', '));
 }
@@ -359,6 +388,10 @@ function visibleProducts(code) {
     const cat = findCategory(p.categoryId);
     return p.active && (!cat || cat.active);
   });
+}
+// The shop lists skip unlisted products (ad landing pages); a product page asks for its own id to get it back.
+function configProducts(code, wantedId) {
+  return visibleProducts(code).filter(function (p) { return !p.unlisted || p.id === wantedId; }).map(publicProduct);
 }
 function snapshot() { return { countries: db.countries, categories: db.categories, products: db.products }; }
 
@@ -584,7 +617,7 @@ function createOrder(b) {
   const addonProducts = [];
   if (country) {
     const live = visibleProducts(country.code);
-    product = b.productId ? live.find(function (p) { return p.id === b.productId; }) : live[0];
+    product = b.productId ? live.find(function (p) { return p.id === b.productId; }) : live.find(function (p) { return !p.unlisted; });
     if (!product) errors.product = 1;
     else {
       if (product.colorOptions) { color = clean(b.color, 40); if (!color) errors.color = 1; }
@@ -818,6 +851,7 @@ function readProduct(b, existing, countryCode) {
   const stock = num(b.stock !== undefined ? b.stock : src.stock, 0, 100000);
   if (stock === null) errors.stock = 1; else out.stock = Math.floor(stock);
   out.active = b.active !== undefined ? !!b.active : (existing ? existing.active : true);
+  out.unlisted = existing ? !!existing.unlisted : false; // set by the seed only; an admin edit keeps it
   return Object.keys(errors).length ? { errors: errors } : { value: out };
 }
 
@@ -830,6 +864,13 @@ async function handleApi(req, res, url) {
       return json(res, 200, { countries: db.countries.filter(function (c) { return c.active; }).map(publicCountry) });
     }
 
+    // countries where the unlisted "socket wrench" ad page is available (for the /socket-wrench country picker)
+    if (route === 'GET /api/socket-wrench') {
+      return json(res, 200, { countries: db.countries.filter(function (c) {
+        return c.active && visibleProducts(c.code).some(function (p) { return p.id === SOCKET_WRENCH.id; });
+      }).map(publicCountry) });
+    }
+
     if (route === 'GET /api/pixel') return json(res, 200, { id: db.settings.metaPixelId || '' });
 
     if (route === 'GET /api/config') {
@@ -840,7 +881,7 @@ async function handleApi(req, res, url) {
       return json(res, 200, {
         country: publicCountry(c),
         categories: categoriesOf(c.code).filter(function (x) { return x.active; }).map(publicCategory),
-        products: visibleProducts(c.code).map(publicProduct),
+        products: configProducts(c.code, clean(url.searchParams.get('product'), 80)),
         rates: db.rates
       });
     }
@@ -1064,6 +1105,13 @@ function serveStatic(req, res, url) {
   }
   if (p === '/index.html' || p === '/country.html') return redirect(res, 301, '/');
   if (p === '/') p = '/home.html';
+  else if (p === '/socket-wrench' || p === '/socket-wrench/') {
+    // ad link: ?country=<slug or code> goes straight to that country's page, otherwise the country picker
+    const want = String(url.searchParams.get('country') || '').toLowerCase();
+    const cc = db.countries.find(function (x) { return x.active && (x.slug === want || x.code.toLowerCase() === want); });
+    if (cc && visibleProducts(cc.code).some(function (x) { return x.id === SOCKET_WRENCH.id; })) return redirect(res, 302, '/' + cc.slug + '/' + SOCKET_WRENCH.id);
+    p = '/socket-wrench.html';
+  }
   else if (p === '/admin') p = '/admin.html';
   else {
     const m = p.match(/^\/([a-z0-9-]+)(?:\/([A-Za-z0-9_-]+))?(\/?)$/);
