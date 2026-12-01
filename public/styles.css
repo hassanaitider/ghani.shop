@@ -139,6 +139,7 @@ svg{display:block}
 .cmp td.y:nth-child(2){background:#fff9ec}
 
 /* reviews */
+.prgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .review{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px}
 .review blockquote{margin:0;font-size:1.02rem;flex:1}
 .review figcaption{display:flex;align-items:center;gap:12px;font-size:.9rem}

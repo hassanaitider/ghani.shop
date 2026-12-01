@@ -174,7 +174,7 @@
     const p = state.product; if (!p) return;
     document.body.classList.toggle('plain', !p.rich);
     $('#colorField').hidden = !p.colorOptions;
-    renderVariants(); renderLanding(); renderAddons();
+    renderVariants(); renderLanding(); renderProductReviews(); renderAddons();
     document.title = p.name + ' — Ghani Shop';
     if (contentFor !== p.id && !p.rich) {
       const h1 = $('.hero__info h1'), lead = $('.hero__info .lead');
@@ -211,6 +211,30 @@
         (b.media ? '<div class="lp__media"><img src="' + esc(b.media) + '" alt="' + esc(b.title) + '" loading="lazy"></div>' : '') +
         '<div class="lp__text">' + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div></div></div>';
     }).join('');
+  }
+  // customer reviews carried by the product (original text, French translation in francophone view)
+  function renderProductReviews() {
+    const list = (state.product && state.product.reviews) || [];
+    const sec = $('#productReviews');
+    sec.hidden = !list.length;
+    if (!list.length) return;
+    const fr = i18n.get() === 'fr', loc = fr ? 'fr-FR' : 'en-GB';
+    $('#prTitle').textContent = fr ? 'Avis clients' : 'Customer reviews';
+    $('#prList').innerHTML = list.map(function (r) {
+      const d = r.date ? new Date(r.date + 'T00:00:00') : null;
+      const meta = [fr ? (r.countryFr || r.country) : r.country, d && !isNaN(d) ? d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) : '']
+        .filter(Boolean).join(' · ');
+      const badge = fr ? (r.badgeFr || r.badge) : r.badge;
+      const title = fr ? (r.titleFr || r.title) : r.title, variant = fr ? (r.variantFr || r.variant) : r.variant;
+      return '<figure class="review">' +
+        (r.stars ? '<span class="stars" data-stars="' + Number(r.stars) + '"></span>' : '') +
+        (title ? '<b>' + esc(title) + '</b>' : '') +
+        '<blockquote>' + esc(fr ? (r.textFr || r.text) : r.text) + '</blockquote>' +
+        (variant ? '<small class="muted">' + esc(variant) + '</small>' : '') +
+        '<figcaption><span class="avatar">' + esc(String(r.name).replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase() || '•') + '</span><span><b>' + esc(r.name) + '</b>' +
+        '<small>' + esc(meta) + '</small>' + (badge ? '<small><em>' + esc(badge) + '</em></small>' : '') + '</span></figcaption></figure>';
+    }).join('');
+    paintIcons($('#prList'));
   }
   // complementary products offered with this one (cross-sell)
   function addonCandidates() {
@@ -424,7 +448,7 @@
     $('#year').textContent = new Date().getFullYear();
     i18n.apply(); renderAll(); initFaq();
 
-    document.addEventListener('langchange', function () { renderAll(); renderAddons(); });
+    document.addEventListener('langchange', function () { renderAll(); renderAddons(); renderProductReviews(); });
     $$('[data-lang]').forEach(function (b) { b.addEventListener('click', function () { i18n.set(b.dataset.lang); }); });
     $('#thumbs').addEventListener('click', function (e) {
       const m = e.target.closest('[data-media]');

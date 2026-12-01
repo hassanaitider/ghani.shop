@@ -335,6 +335,11 @@ function startupSync() {
     if (p.id === SOCKET_WRENCH.id && !p.swListedV1) { p.swListedV1 = true; p.unlisted = false; }
   });
 
+  // "Socket wrench": add the customer reviews to products created before they existed (once)
+  db.products.forEach(function (p) {
+    if (p.id === SOCKET_WRENCH.id && !p.swReviewsV1) { p.swReviewsV1 = true; p.reviews = SOCKET_WRENCH.reviews; }
+  });
+
   // "Socket wrench" ad landing page: one product per country, once per country (never re-created if the admin deletes it)
   Object.keys(SOCKET_WRENCH.markets).forEach(function (code) {
     const c = findCountry(code), m = SOCKET_WRENCH.markets[code];
@@ -356,7 +361,7 @@ function startupSync() {
         { qty: 2, off: offer(2, m.prices[1]), label: fr ? '2 pièces' : '2 pieces' },
         { qty: 3, off: offer(3, m.prices[2]), label: fr ? '3 pièces' : '3 pieces' }
       ],
-      crossSellIds: [],
+      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV1: true,
       landing: SOCKET_WRENCH.blocks.map(function (b) { return { title: b.title, text: b.text, media: b.media, titleFr: b.titleFr, textFr: b.textFr, mediaFr: '' }; }),
       stock: 500, price: unit, compare: 0, shipping: 0, freeShippingQty: 1
     });
@@ -380,7 +385,7 @@ function publicProduct(p) {
     id: p.id, name: fr ? (p.nameFr || p.name) : p.name, description: fr ? (p.descriptionFr || p.description) : p.description,
     image: fr ? (p.imageFr || p.image) : p.image, colorOptions: p.colorOptions, rich: p.rich, categoryId: p.categoryId,
     gallery: fr ? gal.map(function (u, i) { return galFr[i] || u; }) : gal,
-    sizesEnabled: p.sizesEnabled, sizes: p.sizes, bundles: p.bundles, crossSellIds: p.crossSellIds,
+    sizesEnabled: p.sizesEnabled, sizes: p.sizes, bundles: p.bundles, crossSellIds: p.crossSellIds, reviews: p.reviews || [],
     landing: (p.landing || []).map(function (x) {
       return fr ? { title: x.titleFr || x.title, text: x.textFr || x.text, media: x.mediaFr || x.media } : { title: x.title, text: x.text, media: x.media };
     }),
@@ -857,6 +862,7 @@ function readProduct(b, existing, countryCode) {
   if (stock === null) errors.stock = 1; else out.stock = Math.floor(stock);
   out.active = b.active !== undefined ? !!b.active : (existing ? existing.active : true);
   out.unlisted = existing ? !!existing.unlisted : false; // set by the seed only; an admin edit keeps it
+  out.reviews = existing && Array.isArray(existing.reviews) ? existing.reviews : []; // seeded only; an admin edit keeps them
   return Object.keys(errors).length ? { errors: errors } : { value: out };
 }
 
