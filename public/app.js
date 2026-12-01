@@ -251,6 +251,7 @@
       state.products = c.products; pickProduct();
       if (!state.product) return;
       document.documentElement.dataset.country = c.country.code;
+      document.documentElement.dataset.product = state.product.id;
       i18n.forCountry(c.country.lang);
       renderChangeCountry(); renderCountries(); renderProductContent(); renderStock(); renderPrices();
     }).catch(function () { /* offline: keep what is on screen */ })

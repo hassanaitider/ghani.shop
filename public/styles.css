@@ -287,6 +287,9 @@ svg{display:block}
 .pending .hero{visibility:hidden}
 .plain [data-rich]{display:none!important}
 .stage .scene--img{width:100%;height:100%;object-fit:cover;display:block}
+/* socket wrench: its first image is a square photo, shown whole instead of cropped to 16:10 */
+html[data-product="socket-wrench"] .stage{aspect-ratio:1/1;background:#fff}
+html[data-product="socket-wrench"] .stage .scene--img{object-fit:contain}
 .thumb--img{padding:0;overflow:hidden;width:72px;height:72px;flex:0 0 auto}
 .thumb--img img{width:100%;height:100%;object-fit:cover;display:block}
 .landing{background:#fff}
