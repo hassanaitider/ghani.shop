@@ -351,9 +351,9 @@ function startupSync() {
   });
 
   // "Socket wrench" ad landing page: one product per country, once per country (never re-created if the admin deletes it)
-  Object.keys(SOCKET_WRENCH.markets).forEach(function (code) {
-    const c = findCountry(code), m = SOCKET_WRENCH.markets[code];
-    if (!c || c.swSeeded || c.currency !== m.currency) return;
+  db.countries.forEach(function (c) {
+    const code = c.code, m = swMarket(c);
+    if (!m || c.swSeeded) return;
     c.swSeeded = true;
     if (findProduct(code, SOCKET_WRENCH.id)) return;
     const unit = m.prices[0];
@@ -415,6 +415,19 @@ function swBundles(code, prices) {
     { qty: 2, off: offer(2, prices[1]), label: fr ? '2 pièces' : '2 pieces' },
     { qty: 3, off: offer(3, prices[2]), label: fr ? '3 pièces' : '3 pieces' }
   ];
+}
+// Prices of the socket wrench in a country: the market's own price list when it has one, otherwise 28 000 FCFA
+// (2 pieces -10%, 3 pieces -20%) converted at the country's rate and rounded to the currency step.
+function swMarket(c) {
+  const m = SOCKET_WRENCH.markets[c.code];
+  if (m && m.currency === c.currency) return m;
+  const cur = GS.CURRENCIES[c.currency];
+  if (!cur) return null;
+  if (cur.fixed) return { currency: c.currency, prices: [28000, 50400, 67200] };
+  const rate = Number(db.rates && db.rates[c.currency]) || cur.rate;
+  const step = function (v) { return Math.round(v / cur.step) * cur.step; };
+  const unit = step(28000 / 655.957 * rate);
+  return { currency: c.currency, prices: [unit, step(unit * 2 * 0.9), step(unit * 3 * 0.8)] };
 }
 // The shop lists skip unlisted products (ad landing pages); a product page asks for its own id to get it back.
 function configProducts(code, wantedId) {
