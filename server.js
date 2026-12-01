@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const GS = require('./public/shared.js');
-const SOCKET_WRENCH = require('./socket-wrench-data.js'); // unlisted ad-landing product (data only)
+const SOCKET_WRENCH = require('./socket-wrench-data.js'); // ad-landing product (data only)
+const SW_COUNTRIES = ['KE', 'TZ', 'UG']; // Swahili-speaking markets: the product page offers a Swahili version there
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -353,9 +354,14 @@ function startupSync() {
     }
   });
 
+  // "Socket wrench" Swahili texts for Kenya, Tanzania and Uganda (once)
+  db.products.forEach(function (p) {
+    if (p.id === SOCKET_WRENCH.id && !p.swSwV1) { p.swSwV1 = true; p.sw = SW_COUNTRIES.indexOf(p.countryCode) >= 0 ? SOCKET_WRENCH.sw : null; }
+  });
+
   // "Socket wrench": add the customer reviews to products created before they existed (once)
   db.products.forEach(function (p) {
-    if (p.id === SOCKET_WRENCH.id && !p.swReviewsV4) { p.swReviewsV4 = true; p.reviews = SOCKET_WRENCH.reviews; }
+    if (p.id === SOCKET_WRENCH.id && !p.swReviewsV5) { p.swReviewsV5 = true; p.reviews = SOCKET_WRENCH.reviews; }
   });
 
   // "Socket wrench" ad landing page: one product per country, once per country (never re-created if the admin deletes it)
@@ -372,7 +378,7 @@ function startupSync() {
       description: SOCKET_WRENCH.description, descriptionFr: SOCKET_WRENCH.descriptionFr,
       image: SOCKET_WRENCH.image, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
       bundles: swBundles(code, m.prices),
-      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV4: true, swPriceV2: true, swKePriceV1: true,
+      crossSellIds: [], reviews: SOCKET_WRENCH.reviews, swReviewsV5: true, swPriceV2: true, swKePriceV1: true, swSwV1: true, sw: SW_COUNTRIES.indexOf(code) >= 0 ? SOCKET_WRENCH.sw : null,
       landing: SOCKET_WRENCH.blocks.map(function (b) { return { title: b.title, text: b.text, media: b.media, titleFr: b.titleFr, textFr: b.textFr, mediaFr: '' }; }),
       stock: 500, price: unit, compare: 0, shipping: 0, freeShippingQty: 1
     });
@@ -396,7 +402,7 @@ function publicProduct(p) {
     id: p.id, name: fr ? (p.nameFr || p.name) : p.name, description: fr ? (p.descriptionFr || p.description) : p.description,
     image: fr ? (p.imageFr || p.image) : p.image, colorOptions: p.colorOptions, rich: p.rich, categoryId: p.categoryId,
     gallery: fr ? gal.map(function (u, i) { return galFr[i] || u; }) : gal,
-    sizesEnabled: p.sizesEnabled, sizes: p.sizes, bundles: p.bundles, crossSellIds: p.crossSellIds, reviews: p.reviews || [],
+    sizesEnabled: p.sizesEnabled, sizes: p.sizes, bundles: p.bundles, crossSellIds: p.crossSellIds, reviews: p.reviews || [], sw: p.sw || null,
     landing: (p.landing || []).map(function (x) {
       return fr ? { title: x.titleFr || x.title, text: x.textFr || x.text, media: x.mediaFr || x.media } : { title: x.title, text: x.text, media: x.media };
     }),
@@ -901,6 +907,7 @@ function readProduct(b, existing, countryCode) {
   out.active = b.active !== undefined ? !!b.active : (existing ? existing.active : true);
   out.unlisted = existing ? !!existing.unlisted : false; // set by the seed only; an admin edit keeps it
   out.reviews = existing && Array.isArray(existing.reviews) ? existing.reviews : []; // seeded only; an admin edit keeps them
+  out.sw = existing && existing.sw ? existing.sw : null; // Swahili texts (seeded only)
   return Object.keys(errors).length ? { errors: errors } : { value: out };
 }
 

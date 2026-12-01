@@ -163,8 +163,18 @@
     $('#submitBtn').disabled = n <= 0;
   }
   function isPlain() { return !!state.product && !state.product.rich; }
+  // Swahili view of a product that carries Swahili texts (name, description, landing blocks, offer labels)
+  function localize(p) {
+    if (!p || !p.sw || i18n.get() !== 'sw') return p;
+    const w = p.sw;
+    return Object.assign({}, p, {
+      name: w.name || p.name, description: w.description || p.description,
+      landing: (p.landing || []).map(function (b, i) { const x = (w.landing || [])[i] || {}; return Object.assign({}, b, { title: x.title || b.title, text: x.text || b.text }); }),
+      bundles: (p.bundles || []).map(function (b, i) { return Object.assign({}, b, { label: (w.bundles || [])[i] || b.label }); })
+    });
+  }
   function pickProduct() {
-    state.product = state.products.find(function (p) { return p.id === PID; }) || null;
+    state.product = localize(state.products.find(function (p) { return p.id === PID; }) || null);
     if (!state.product) { location.replace('/' + SLUG); return; }
     state.qty = Math.min(state.qty, Math.max(1, stockLeft()));
   }
@@ -218,18 +228,18 @@
     const sec = $('#productReviews');
     sec.hidden = !list.length;
     if (!list.length) return;
-    const fr = i18n.get() === 'fr', loc = fr ? 'fr-FR' : 'en-GB';
-    $('#prTitle').textContent = fr ? 'Avis clients' : 'Customer reviews';
+    const lg = i18n.get(), fr = lg === 'fr', sw = lg === 'sw', loc = fr ? 'fr-FR' : sw ? 'sw-KE' : 'en-GB';
+    $('#prTitle').textContent = fr ? 'Avis clients' : sw ? 'Maoni ya wateja' : 'Customer reviews';
     $('#prList').innerHTML = list.map(function (r) {
       const d = r.date ? new Date(r.date + 'T00:00:00') : null;
-      const meta = [fr ? (r.countryFr || r.country) : r.country, d && !isNaN(d) ? d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) : '']
+      const meta = [fr ? (r.countryFr || r.country) : sw ? (r.countrySw || r.country) : r.country, d && !isNaN(d) ? d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) : '']
         .filter(Boolean).join(' · ');
-      const badge = fr ? (r.badgeFr || r.badge) : r.badge;
-      const title = fr ? (r.titleFr || r.title) : r.title, variant = fr ? (r.variantFr || r.variant) : r.variant;
+      const badge = fr ? (r.badgeFr || r.badge) : sw ? (r.badgeSw || r.badge) : r.badge;
+      const title = fr ? (r.titleFr || r.title) : sw ? (r.titleSw || r.title) : r.title, variant = fr ? (r.variantFr || r.variant) : sw ? (r.variantSw || r.variant) : r.variant;
       return '<figure class="review">' +
         (r.stars ? '<span class="stars" data-stars="' + Number(r.stars) + '"></span>' : '') +
         (title ? '<b>' + esc(title) + '</b>' : '') +
-        '<blockquote>' + esc(fr ? (r.textFr || r.text) : r.text) + '</blockquote>' +
+        '<blockquote>' + esc(fr ? (r.textFr || r.text) : sw ? (r.textSw || r.text) : r.text) + '</blockquote>' +
         (variant ? '<small class="muted">' + esc(variant) + '</small>' : '') +
         '<figcaption><span class="avatar">' + esc(String(r.name).replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase() || '•') + '</span><span><b>' + esc(r.name) + '</b>' +
         '<small>' + esc(meta) + '</small>' + (badge ? '<small><em>' + esc(badge) + '</em></small>' : '') + '</span></figcaption></figure>';
@@ -276,7 +286,8 @@
       if (!state.product) return;
       document.documentElement.dataset.country = c.country.code;
       document.documentElement.dataset.product = state.product.id;
-      i18n.forCountry(c.country.lang);
+      i18n.forCountry(c.country.lang, c.country.code);
+      $$('[data-lang="sw"]').forEach(function (b) { b.hidden = i18n.swCountries.indexOf(c.country.code) < 0; });
       renderChangeCountry(); renderCountries(); renderProductContent(); renderStock(); renderPrices();
     }).catch(function () { /* offline: keep what is on screen */ })
       .then(function () { document.body.classList.remove('pending'); });
@@ -448,7 +459,7 @@
     $('#year').textContent = new Date().getFullYear();
     i18n.apply(); renderAll(); initFaq();
 
-    document.addEventListener('langchange', function () { renderAll(); renderAddons(); renderProductReviews(); });
+    document.addEventListener('langchange', function () { pickProduct(); renderAll(); renderAddons(); renderProductReviews(); });
     $$('[data-lang]').forEach(function (b) { b.addEventListener('click', function () { i18n.set(b.dataset.lang); }); });
     $('#thumbs').addEventListener('click', function (e) {
       const m = e.target.closest('[data-media]');

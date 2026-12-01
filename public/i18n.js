@@ -767,11 +767,32 @@ window.I18N = {
   }
 };
 
+/* Swahili: the product page, order form and confirmation (anything missing falls back to English). */
+window.I18N.sw = {
+  'nav.cta': 'Agiza sasa', 'sticky.cta': 'Agiza sasa', 'country.change': 'Badilisha nchi',
+  'price.today': 'Bei ya leo', 'price.was': 'Bei ya kawaida', 'price.save': 'Unaokoa {p}%',
+  'stock.left': 'Imebaki <b>{n}</b> tu dukani', 'stock.out': 'Imeisha', 'stock.sub': 'Inasasishwa moja kwa moja. Oda huhifadhi bidhaa.',
+  'hero.cta': 'Agiza sasa — Lipa ukipokea',
+  'trust.cod': 'Lipa ukipokea', 'trust.ship': 'Uwasilishaji wa haraka', 'trust.warranty': 'Dhamana ya miezi 12', 'trust.return': 'Kurudisha ndani ya siku 14',
+  'order.eyebrow': 'Agiza', 'order.title': 'Agiza kwa dakika 1 — lipa ukipokea', 'order.sub': 'Jaza fomu. Hakuna malipo ya mtandaoni.',
+  'bundle.pop': 'Inayopendwa zaidi', 'bundle.each': 'kila moja', 'bundle.free': 'usafirishaji bure',
+  'bundle.generic.1': 'Kipande 1', 'bundle.generic.n': 'Vipande {n}', 'qty.label': 'Idadi',
+  'f.name': 'Jina kamili', 'f.country': 'Nchi', 'f.phone': 'Simu (WhatsApp inapendekezwa)', 'f.city': 'Mji / Jiji', 'f.address': 'Anwani kamili',
+  'f.email': 'Barua pepe (si lazima)', 'f.note': 'Maelezo (si lazima)', 'f.note.ph': 'Alama ya mahali, wakati unaopendelea…', 'f.err': 'Tafadhali angalia sehemu hii',
+  'f.color': 'Rangi unayopendelea', 'f.color.ph': 'mf. nyeusi, nyekundu…', 'f.size': 'Ukubwa', 'f.size.ph': 'Chagua ukubwa',
+  'sum.title': 'Muhtasari', 'sum.discount': 'Punguzo la kifurushi', 'sum.shipping': 'Usafirishaji', 'sum.free': 'Bure', 'sum.total': 'Jumla ya kulipa ukipokea',
+  'order.submit': 'Thibitisha oda yangu', 'order.sending': 'Inatuma…', 'order.cod': 'Lipa pesa taslimu unapopokea. Unaweza kukagua kifurushi kabla ya kulipa.',
+  'order.err.stock': 'Bidhaa hazitoshi. Zimebaki {n}.', 'order.err.net': 'Oda haikutumwa. Tafadhali jaribu tena baadaye kidogo.', 'order.err.rate': 'Majaribio mengi mno. Tafadhali jaribu tena baadaye.',
+  'ok.title': 'Oda imethibitishwa!', 'ok.msg': 'Asante {name}! Timu yetu itapiga {phone} kuthibitisha uwasilishaji.', 'ok.id': 'Namba ya oda', 'ok.total': 'Ya kulipa ukipokea', 'ok.again': 'Agiza tena',
+  'addons.title': 'Kamilisha oda yako', 'addons.add': 'Ongeza', 'addons.added': 'Imeongezwa ✓',
+  'foot.rights': 'Haki zote zimehifadhiwa.'
+};
+
 window.i18n = (function () {
   let lang = 'fr';
   try {
     const saved = localStorage.getItem('gs_lang');
-    lang = saved === 'en' || saved === 'fr' ? saved : (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+    lang = saved === 'en' || saved === 'fr' || saved === 'sw' ? saved : (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
   } catch (e) { /* storage blocked */ }
 
   function t(key, vars) {
@@ -788,19 +809,22 @@ window.i18n = (function () {
     root.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   }
   function set(l) {
-    lang = l === 'en' ? 'en' : 'fr';
+    lang = l === 'en' ? 'en' : l === 'sw' ? 'sw' : 'fr';
     try { localStorage.setItem('gs_lang', lang); sessionStorage.setItem('gs_lang_manual', '1'); } catch (e) { /* ignore */ }
     apply();
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
   // A francophone country opens in French (an English-speaking visitor can still switch; the choice then sticks for the visit).
-  function forCountry(l) {
+  const SW_COUNTRIES = ['KE', 'TZ', 'UG']; // Swahili is offered (as a choice) in these markets only
+  function forCountry(l, code) {
     let manual = false;
     try { manual = !!sessionStorage.getItem('gs_lang_manual'); } catch (e) { /* ignore */ }
+    const swOk = SW_COUNTRIES.indexOf(String(code || '').toUpperCase()) >= 0;
+    if (lang === 'sw' && swOk) return; // Swahili chosen in a Swahili market
     const want = l === 'fr' ? 'fr' : 'en'; // English-speaking countries open in English
-    if (manual || lang === want) return;
+    if (lang === want || (manual && lang !== 'sw')) return;
     lang = want; apply();
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
-  return { t: t, apply: apply, set: set, forCountry: forCountry, get: function () { return lang; } };
+  return { t: t, apply: apply, set: set, forCountry: forCountry, swCountries: SW_COUNTRIES, get: function () { return lang; } };
 })();

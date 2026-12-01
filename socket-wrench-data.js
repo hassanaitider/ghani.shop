@@ -183,3 +183,72 @@ module.exports.reviews = [
     text: 'This adjustable, universal socket is surprisingly sturdy. It’s well-finished and works smoothly.',
     textFr: 'Cette douille universelle réglable est étonnamment robuste. Bien finie, elle fonctionne en douceur.' }
 ];
+
+/* Swahili version (Kenya, Tanzania, Uganda): product texts from the page's own Swahili copy + review translations. */
+module.exports.sw = {
+  "name": "Spana ya kila ukubwa kwa ajili ya drili",
+  "description": "Boliti yenye kutu au iliyoharibika? Ilegeze kwa sekunde chache. Spana moja ya kila ukubwa kwa drili yako. Okoa muda na nguvu. Lipa ukipokea.",
+  "landing": [
+    {
+      "title": "Umekwama kwenye injini, subira imeisha",
+      "text": "Kwenye nafasi finyu, spana ya kawaida haipati pa kushika na inakupotezea muda wa thamani."
+    },
+    {
+      "title": "Spana inateleza kwenye kutu",
+      "text": "Kwenye boliti yenye kutu, spana bapa inateleza, inaharibu pembe na kazi inakuwa ngumu zaidi."
+    },
+    {
+      "title": "Kipande kimeharibika, kazi irudiwe",
+      "text": "Kuteleza mara moja kunatosha kuharibu chuma: kipande kinahitaji kubadilishwa na ukarabati unachelewa."
+    },
+    {
+      "title": "Ushikaji imara kwenye kila nati",
+      "text": "Taya zake za ndani zinabana nati pande zote na kushika pale spana ya kawaida inapoteleza, hata kwenye pembe zilizochakaa."
+    },
+    {
+      "title": "Iangalie ikifanya kazi",
+      "text": "Ganda lenye mistari linakupa ushikaji salama na taya zinajirekebisha kulingana na nati, huhitaji kutafuta ukubwa sahihi."
+    },
+    {
+      "title": "Drili au ratchet: chagua unachotaka",
+      "text": "Iweke kwenye drili kwa kasi, au kwenye ratchet kwa sehemu finyu: injini za gari, pedali za baiskeli, ukarabati mdogo nyumbani."
+    },
+    {
+      "title": "Kabla: kisanduku kizima",
+      "text": "Soketi za kila ukubwa za kupanga, kutafuta na kubeba."
+    },
+    {
+      "title": "Baada: spana moja",
+      "text": "Spana moja ndogo, tayari kwa boliti zako zote."
+    },
+    {
+      "title": "Kwa nini utaipenda",
+      "text": "• Boliti zenye kutu au zilizoharibika: Inashika pale zingine zinapoteleza.\n• Inawekwa kwenye drili: Legeza bila juhudi.\n• Spana moja, ukubwa wote: Huhitaji kisanduku cha zana.\n• Imara na ndogo: Inahifadhika popote."
+    }
+  ],
+  "bundles": [
+    "Kipande 1",
+    "Vipande 2",
+    "Vipande 3"
+  ]
+};
+const SW_REVIEWS = [
+  {
+    "textSw": "Nimeipenda sana.",
+    "badgeSw": "Mteja anayerudia"
+  },
+  {
+    "textSw": "Bora kabisa."
+  },
+  {
+    "textSw": "Mtengenezaji bora anayetumia chuma cha chromium vanadium cha ubora wa juu na anazalisha vizuri; anaweza kupendekezwa.",
+    "badgeSw": "Mteja anayerudia",
+    "countrySw": "DRC"
+  },
+  {
+    "titleSw": "Imara Zaidi Kuliko Nilivyotarajia",
+    "variantSw": "Spana ya kila ukubwa + fimbo ya kuunganisha",
+    "textSw": "Spana hii ya kila ukubwa inayoweza kurekebishwa ni imara kwa kushangaza. Imekamilika vizuri na inafanya kazi laini."
+  }
+];
+module.exports.reviews.forEach(function (r, i) { Object.assign(r, SW_REVIEWS[i]); });
