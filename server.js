@@ -103,7 +103,7 @@ function sacsBlocks(list) {
   return list.map(function (u) { return { title: '', text: '', media: u, titleFr: '', textFr: '', mediaFr: '' }; });
 }
 function SACS_LANDING(code) {
-  return sacsBlocks(['/media/sacs-pvc/pack-de-2.webp', '/media/sacs-pvc/organisation.webp', (code && sacsMedia('fr/capacite-' + code)) || '/media/sacs-pvc/capacite.webp']);
+  return sacsBlocks(['/media/sacs-pvc/pack-de-2.webp', '/media/sacs-pvc/organisation.webp', (code && sacsMedia('fr/capacite-' + code)) || '/media/sacs-pvc/capacite-cfa.webp']);
 }
 // English markets: the same three infographics in English (last one carries the local price); text version until they exist
 function SACS_EN_LANDING(code) {
@@ -242,6 +242,17 @@ function startupSync() {
     }
   });
 
+  // CFA countries: new "order now" infographic showing 22000 (once)
+  db.products.forEach(function (p) {
+    const c = findCountry(p.countryCode), cur = GS.CURRENCIES[c && c.currency];
+    if (p.id !== 'sacs-pvc' || !cur || !cur.fixed || p.imgCfaV2) return;
+    p.imgCfaV2 = true;
+    (p.landing || []).forEach(function (b) {
+      if (b.media === '/media/sacs-pvc/capacite.webp') b.media = '/media/sacs-pvc/capacite-cfa.webp';
+      if (b.mediaFr === '/media/sacs-pvc/capacite.webp') b.mediaFr = '/media/sacs-pvc/capacite-cfa.webp';
+    });
+  });
+
   // main photo (card + top of the product page) for products created before it existed (once)
   db.products.forEach(function (p) {
     if (p.id === 'sacs-pvc' && !p.coverV1) { p.coverV1 = true; if (!p.image) p.image = SACS_COVER; }
@@ -311,7 +322,7 @@ function startupSync() {
       description: 'Pack of 2 giant (38x24x32 cm) transparent PVC storage bags. Waterproof, rigid and foldable. Cash on delivery.',
       descriptionFr: 'Lot de 2 sacs de rangement géants (38x24x32 cm) en PVC épais, 100% transparents, étanches, rigides et pliables. Paiement à la livraison.',
       image: SACS_COVER, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
-      bundles: SACS_BUNDLES(), offersV1: true, priceGnV1: true, priceCdV1: true, priceCfaV2: true, offersV2: true, crossSellIds: [],
+      bundles: SACS_BUNDLES(), offersV1: true, priceGnV1: true, priceCdV1: true, priceCfaV2: true, offersV2: true, imgCfaV2: true, crossSellIds: [],
       landing: SACS_LANDING(code), imgV2: sacsHasImages(code),
       stock: 50, price: price, compare: compareP, compareV1: true, shipping: 0, freeShippingQty: 1
     });
