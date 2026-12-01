@@ -61,20 +61,19 @@ const DEFAULT_CATEGORIES = [
 const STARTER_COUNTRIES = ['CI', 'SN', 'GN']; // slugs come from TARGET_COUNTRIES below
 // The SolarGlow landing page is sold only in these francophone countries
 const SOLARGLOW_COUNTRIES = ['CI', 'SN', 'GN'];
-// "Pack de 2 sacs PVC" landing page: all sub-Saharan francophone African countries. 19999 CFA = the reference price.
+// "Pack de 2 sacs PVC" landing page: all sub-Saharan francophone African countries. 22000 CFA = the reference price.
 const SACS_COUNTRIES = ['CI', 'SN', 'CM', 'CF', 'TD', 'GA', 'CG', 'GQ', 'CD', 'ML', 'BF'];
-const SACS_PRICE_CFA = 19999;
+const SACS_PRICE_CFA = 22000;
 const SACS_CD_PRICE = 33999; // DR Congo: price printed in its infographic, in Congolese francs
 const SACS_COVER = '/media/sacs-pvc/cover.webp'; // card + product page main photo
-const SACS_COMPARE_CFA = 29999; // "usual price" shown crossed out
-// 3 offers (qty = number of packs of 2): 2 bags 19999, 4 bags 35999, 6 bags 47999 CFA, expressed as exact percentages off the unit price
+const SACS_COMPARE_CFA = 33000; // "usual price" shown crossed out
+// 3 offers (qty = number of packs of 2): 2 bags full price, 4 bags -10%, 6 bags -20%
 function SACS_BUNDLES(labels) {
   labels = labels || ['2 sacs', '4 sacs', '6 sacs'];
-  const offer = function (qty, total) { return Math.round((1 - total / (SACS_PRICE_CFA * qty)) * 1e6) / 1e4; };
   return [
     { qty: 1, off: 0, label: labels[0] },
-    { qty: 2, off: offer(2, 35999), label: labels[1] },
-    { qty: 3, off: offer(3, 47999), label: labels[2] }
+    { qty: 2, off: 10, label: labels[1] },
+    { qty: 3, off: 20, label: labels[2] }
   ];
 }
 // English-speaking markets: local price of the pack of 2 (usual price = x1.5, same ratio as 29999 / 19999 CFA)
@@ -229,6 +228,20 @@ function startupSync() {
     if (p.id === 'sacs-pvc' && !p.offersV1) { p.offersV1 = true; p.bundles = SACS_BUNDLES(); p.stock = 50; }
   });
 
+  // CFA countries: new price 22000 CFA (once)
+  db.products.forEach(function (p) {
+    const c = findCountry(p.countryCode), cur = GS.CURRENCIES[c && c.currency];
+    if (p.id === 'sacs-pvc' && cur && cur.fixed && !p.priceCfaV2) { p.priceCfaV2 = true; p.price = SACS_PRICE_CFA; p.compare = SACS_COMPARE_CFA; }
+  });
+
+  // offers: 4 bags -10%, 6 bags -20% (once)
+  db.products.forEach(function (p) {
+    if (p.id === 'sacs-pvc' && !p.offersV2) {
+      p.offersV2 = true;
+      (p.bundles || []).forEach(function (b) { if (b.qty === 2) b.off = 10; if (b.qty === 3) b.off = 20; });
+    }
+  });
+
   // main photo (card + top of the product page) for products created before it existed (once)
   db.products.forEach(function (p) {
     if (p.id === 'sacs-pvc' && !p.coverV1) { p.coverV1 = true; if (!p.image) p.image = SACS_COVER; }
@@ -298,7 +311,7 @@ function startupSync() {
       description: 'Pack of 2 giant (38x24x32 cm) transparent PVC storage bags. Waterproof, rigid and foldable. Cash on delivery.',
       descriptionFr: 'Lot de 2 sacs de rangement géants (38x24x32 cm) en PVC épais, 100% transparents, étanches, rigides et pliables. Paiement à la livraison.',
       image: SACS_COVER, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
-      bundles: SACS_BUNDLES(), offersV1: true, priceGnV1: true, priceCdV1: true, crossSellIds: [],
+      bundles: SACS_BUNDLES(), offersV1: true, priceGnV1: true, priceCdV1: true, priceCfaV2: true, offersV2: true, crossSellIds: [],
       landing: SACS_LANDING(code), imgV2: sacsHasImages(code),
       stock: 50, price: price, compare: compareP, compareV1: true, shipping: 0, freeShippingQty: 1
     });
