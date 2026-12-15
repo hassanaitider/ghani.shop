@@ -351,10 +351,15 @@
   function currentQuote() {
     return quoteFor(state.qty, Array.from(state.cross), true);
   }
+  // plain products: the chosen offer's name (e.g. "2 bags"), or the product name when no offer matches; no "× qty" suffix
+  function summaryName() {
+    const hit = (state.product.bundles || []).find(function (b) { return b.qty === state.qty && b.label; });
+    return hit ? hit.label : state.product.name;
+  }
   function renderSummary() {
     const q = currentQuote();
     let h = '<h4>' + t('sum.title') + '</h4>' +
-      row(isPlain() ? esc(state.product.name) + ' × ' + q.qty : t('sum.product', { n: q.qty }), fmt(q.subtotal));
+      row(isPlain() ? esc(summaryName()) : t('sum.product', { n: q.qty }), fmt(q.subtotal));
     if (q.discount) h += row(t('sum.discount') + ' (−' + Math.round(q.off * 100) + '%)', '−' + fmt(q.discount), 'green');
     q.cross.forEach(function (l) { h += row(t('cs.' + l.id), fmt(l.price)); });
     q.addons.forEach(function (l) { h += row(esc(l.name), fmt(l.price)); });
@@ -391,8 +396,7 @@
       city: v('city').length < 2,
       address: v('address').length < 5,
       color: !$('#colorField').hidden && v('color').length < 1,
-      size: !$('#sizeField').hidden && !v('size'),
-      email: !!v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))
+      size: !$('#sizeField').hidden && !v('size')
     };
     let first = null;
     Object.keys(bad).forEach(function (n) {
@@ -414,8 +418,7 @@
     purchaseEventId = window.newEventId('purchase'); // one id for this order: same value for fbq and any server-side event
     const payload = {
       name: form.elements.name.value, phone: form.elements.phone.value, country: form.elements.country.value,
-      city: form.elements.city.value, address: form.elements.address.value, email: form.elements.email.value,
-      note: form.elements.note.value, website: form.elements.website.value,
+      city: form.elements.city.value, address: form.elements.address.value, website: form.elements.website.value,
       productId: state.product && state.product.id, color: form.elements.color.value, size: form.elements.size.value, addons: Array.from(state.addons), qty: state.qty, cross: Array.from(state.cross), lang: i18n.get()
     };
     fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
