@@ -411,6 +411,7 @@
     if (firstBad) { firstBad.focus(); return; }
     const btn = $('#submitBtn');
     btn.disabled = true; btn.textContent = t('order.sending');
+    purchaseEventId = window.newEventId('purchase'); // one id for this order: same value for fbq and any server-side event
     const payload = {
       name: form.elements.name.value, phone: form.elements.phone.value, country: form.elements.country.value,
       city: form.elements.city.value, address: form.elements.address.value, email: form.elements.email.value,
@@ -431,10 +432,12 @@
       .then(function () { btn.disabled = stockLeft() <= 0; btn.textContent = t('order.submit'); });
   }
 
-  let lastOrder = null;
+  let lastOrder = null, purchaseEventId = null;
   function success(d) {
     lastOrder = d.order; if (state.product) state.product.stock = d.stock; renderStock();
-    trackPixel('Purchase', { value: d.order.amounts.total, currency: d.order.currency, content_ids: [state.product && state.product.id], content_type: 'product', num_items: d.order.qty }, 'order-' + d.order.id);
+    trackPixel('Purchase', { value: d.order.amounts.total, currency: d.order.currency, content_ids: [state.product && state.product.id], content_type: 'product', num_items: d.order.qty }, purchaseEventId || window.newEventId('purchase'));
+    purchaseEventId = null;
+    window.fbIdentifiers(); // refreshes the _fbp/_fbc copies kept in sessionStorage
     renderConfirm();
     $('#orderForm').hidden = true; $('#confirm').hidden = false;
     $('#confirm').scrollIntoView({ behavior: 'smooth', block: 'center' });
