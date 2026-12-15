@@ -758,7 +758,7 @@ function createOrder(b) {
   }, stock: product.stock } };
 }
 
-const CALLBACK_SLOTS = ['morning', 'afternoon', 'evening']; // 10:00-13:00, 14:00-17:00, 18:00-21:00
+const CALLBACK_SLOTS = ['am', 'noon', 'pm']; // service hours 09:00-17:00: 09:00-12:00, 12:00-14:30, 14:30-17:00 (older orders may hold the retired keys morning/afternoon/evening)
 function setCallback(b) {
   const o = db.orders.find(function (x) { return x.id === clean(b.id, 40); });
   if (!o || !o.cbToken || !safeEqual(String(b.token || ''), o.cbToken)) return { status: 404, body: { error: 'not found' } };

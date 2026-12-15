@@ -198,7 +198,7 @@
       return '<option value="' + s + '"' + (s === o.status ? ' selected' : '') + '>' + t('a.status.' + s) + '</option>';
     }).join('') + '</select>';
   }
-  var CB_HOURS = { morning: '10:00–13:00', afternoon: '14:00–17:00', evening: '18:00–21:00' };
+  var CB_HOURS = { am: '09:00–12:00', noon: '12:00–14:30', pm: '14:30–17:00', morning: '10:00–13:00', afternoon: '14:00–17:00', evening: '18:00–21:00' }; // last three: retired windows of older orders
   function cbText(o) { var sl = o.callback && o.callback.slot; return sl ? t('ok.cb.' + sl) + ' ' + CB_HOURS[sl] : ''; }
   function orderRow(o) {
     return '<tr data-id="' + esc(o.id) + '"><td class="id">' + esc(o.id) + '</td><td>' + dateStr(o.createdAt) + '</td>' +

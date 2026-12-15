@@ -461,7 +461,7 @@
     done.hidden = !(lastOrder && lastOrder.cbSlot);
     if (!done.hidden) done.textContent = t('ok.cb.done', { slot: t('ok.cb.' + lastOrder.cbSlot) + ' (' + CB_HOURS[lastOrder.cbSlot] + ')' });
   }
-  const CB_HOURS = { morning: '10:00–13:00', afternoon: '14:00–17:00', evening: '18:00–21:00' };
+  const CB_HOURS = { am: '09:00–12:00', noon: '12:00–14:30', pm: '14:30–17:00' };
   function renderConfirm() {
     if (!lastOrder) return;
     renderCallback();
