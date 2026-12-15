@@ -432,11 +432,24 @@
       .then(function () { btn.disabled = stockLeft() <= 0; btn.textContent = t('order.submit'); });
   }
 
+  // Google Ads purchase conversion: fired once per order (value converted from the local currency to USD)
+  const adsFired = new Set();
+  function trackAdsConversion(order) {
+    try {
+      if (!order || !order.amounts || adsFired.has(order.id)) return;
+      adsFired.add(order.id);
+      const usd = order.amounts.total / GS.rateOf(order.currency, state.rates) * GS.rateOf('USD', state.rates);
+      if (typeof window.gtag !== 'function') { window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); }; }
+      window.gtag('event', 'conversion', { send_to: 'AW-18629965525/e_2KCJbt_cwdENXturNF', value: Number(usd.toFixed(2)), currency: 'USD' });
+    } catch (e) { /* tracking must never break the order flow */ }
+  }
+
   let lastOrder = null, purchaseEventId = null;
   function success(d) {
     lastOrder = d.order; if (state.product) state.product.stock = d.stock; renderStock();
     trackPixel('Purchase', { value: d.order.amounts.total, currency: d.order.currency, content_ids: [state.product && state.product.id], content_type: 'product', num_items: d.order.qty }, purchaseEventId || window.newEventId('purchase'));
     purchaseEventId = null;
+    trackAdsConversion(d.order);
     window.fbIdentifiers(); // refreshes the _fbp/_fbc copies kept in sessionStorage
     renderConfirm();
     $('#orderForm').hidden = true; $('#confirm').hidden = false;

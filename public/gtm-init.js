@@ -1,4 +1,6 @@
 /* Google Tag Manager (GTM-5S6FDN3R) — official loader, external file to comply with CSP (no inline scripts). */
+window.dataLayer = window.dataLayer || [];
+if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); };
 (function (w, d, s, l, i) {
   w[l] = w[l] || [];
   w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
