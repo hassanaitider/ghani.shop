@@ -160,3 +160,5 @@ p.empty{text-align:center;color:var(--muted);padding:1.5rem;margin:0}
 .lrow__frmedia{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 .brand__img{height:40px;width:auto;display:block}
+
+.table small.cbtag{color:var(--green,#16a34a);font-weight:700}

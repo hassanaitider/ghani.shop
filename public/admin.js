@@ -198,9 +198,11 @@
       return '<option value="' + s + '"' + (s === o.status ? ' selected' : '') + '>' + t('a.status.' + s) + '</option>';
     }).join('') + '</select>';
   }
+  var CB_HOURS = { morning: '10:00–13:00', afternoon: '14:00–17:00', evening: '18:00–21:00' };
+  function cbText(o) { var sl = o.callback && o.callback.slot; return sl ? t('ok.cb.' + sl) + ' ' + CB_HOURS[sl] : ''; }
   function orderRow(o) {
     return '<tr data-id="' + esc(o.id) + '"><td class="id">' + esc(o.id) + '</td><td>' + dateStr(o.createdAt) + '</td>' +
-      '<td>' + esc(o.customer.name) + '<small>' + esc(o.customer.phone) + '</small></td>' +
+      '<td>' + esc(o.customer.name) + '<small>' + esc(o.customer.phone) + '</small>' + (cbText(o) ? '<small class="cbtag">📞 ' + esc(cbText(o)) + '</small>' : '') + '</td>' +
       '<td>' + esc(o.shipping.city) + '<small>' + esc(o.productName || 'SolarGlow') + '</small></td>' +
       '<td class="num">' + o.qty + '</td><td class="num">' + loc(o.amounts.total, o.currency) + '<small>' + eur(o.totalEUR) + '</small></td>' +
       '<td>' + statusSelect(o) + '</td></tr>';
@@ -263,6 +265,7 @@
       '<div class="d__grid">' +
       '<div class="d__item"><small>' + t('a.col.customer') + '</small>' + esc(o.customer.name) + '</div>' +
       '<div class="d__item"><small>' + t('a.d.phone') + '</small>' + esc(o.customer.phone) + '</div>' +
+      '<div class="d__item"><small>' + t('a.d.callback') + '</small>' + (esc(cbText(o)) || '—') + '</div>' +
       '<div class="d__item"><small>' + t('a.col.country') + '</small>' + flag(o.shipping.country) + ' ' + esc(cname(o.shipping.country, o)) + ' · ' + esc(o.shipping.city) + '</div>' +
       '<div class="d__item"><small>' + t('a.d.email') + '</small>' + (esc(o.customer.email) || '—') + '</div>' +
       (o.color ? '<div class="d__item"><small>' + t('f.color') + '</small>' + esc(o.color) + '</div>' : '') +
@@ -840,9 +843,9 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
   $('#export').addEventListener('click', function () {
-    const head = ['id', 'date', 'status', 'name', 'phone', 'email', 'region', 'country', 'city', 'address', 'product', 'color', 'size', 'addons', 'qty', 'extras', 'currency', 'total_local', 'total_eur', 'note'];
+    const head = ['id', 'date', 'status', 'name', 'phone', 'call_time', 'email', 'region', 'country', 'city', 'address', 'product', 'color', 'size', 'addons', 'qty', 'extras', 'currency', 'total_local', 'total_eur', 'note'];
     const rows = filtered().map(function (o) {
-      return [o.id, o.createdAt, o.status, o.customer.name, o.customer.phone, o.customer.email, o.shipping.region, o.shipping.country,
+      return [o.id, o.createdAt, o.status, o.customer.name, o.customer.phone, cbText(o), o.customer.email, o.shipping.region, o.shipping.country,
         o.shipping.city, o.shipping.address, o.productName || '', o.color || '', o.size || '', (o.addons || []).map(function (x) { return x.name; }).join('+'), o.qty, o.cross.join('+'), o.currency, o.amounts.total, o.totalEUR, o.note].map(cell).join(',');
     });
     const blob = new Blob(['﻿' + [head.join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });

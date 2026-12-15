@@ -203,6 +203,14 @@ svg{display:block}
 .confirm__dl div{background:var(--soft);border-radius:14px;padding:14px}
 .confirm__dl dt{font-size:.78rem;color:var(--muted);font-weight:600}
 .confirm__dl dd{margin:.2rem 0 0;font-weight:800;font-size:1.15rem}
+.cb{margin-top:6px}
+.cb h4{margin:0 0 12px;font-size:1rem}
+.cb__opts{display:grid;grid-template-columns:1fr;gap:10px}
+.cb__opt{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:12px 16px;border:2px solid var(--line,#e5e7eb);border-radius:14px;background:#fff;font:inherit;cursor:pointer;text-align:left}
+.cb__opt b{font-weight:800}
+.cb__opt span{color:var(--muted);font-weight:600}
+.cb__opt.on{border-color:var(--green);background:var(--soft)}
+.cb__done{margin:12px 0 0;font-weight:700;color:var(--green)}
 
 .footer{background:var(--navy);color:#cbd3e6;padding:28px 0}
 .footer .logo__txt{color:#fff;font-weight:800;font-size:1.1rem}

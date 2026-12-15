@@ -746,14 +746,26 @@ function createOrder(b) {
     lang: b.lang === 'fr' ? 'fr' : 'en',
     note: note,
     adminNote: '',
+    callback: { slot: '', at: '' }, // preferred call-back window chosen by the customer on the confirmation screen
+    cbToken: crypto.randomBytes(8).toString('hex'), // only the browser that placed the order can set it
     history: [{ status: 'new', at: new Date().toISOString() }]
   };
   db.orders.unshift(order);
   save();
   return { status: 201, body: { order: {
     id: order.id, qty: order.qty, cross: order.cross, currency: order.currency,
-    amounts: order.amounts, name: name, phone: phone, city: city, country: country.code
+    amounts: order.amounts, name: name, phone: phone, city: city, country: country.code, cbToken: order.cbToken
   }, stock: product.stock } };
+}
+
+const CALLBACK_SLOTS = ['morning', 'afternoon', 'evening']; // 10:00-13:00, 14:00-17:00, 18:00-21:00
+function setCallback(b) {
+  const o = db.orders.find(function (x) { return x.id === clean(b.id, 40); });
+  if (!o || !o.cbToken || !safeEqual(String(b.token || ''), o.cbToken)) return { status: 404, body: { error: 'not found' } };
+  if (!CALLBACK_SLOTS.includes(b.slot)) return { status: 400, body: { error: 'bad slot' } };
+  o.callback = { slot: b.slot, at: new Date().toISOString() };
+  save();
+  return { status: 200, body: { ok: true, slot: b.slot } };
 }
 
 function orderProduct(o) {
@@ -975,6 +987,12 @@ async function handleApi(req, res, url) {
       const b = await readBody(req);
       if (b.website) return json(res, 201, { order: { id: 'GS-0000' }, stock: 0 }); // honeypot
       const r = createOrder(b);
+      return json(res, r.status, r.body);
+    }
+
+    if (route === 'POST /api/orders/callback') {
+      if (limited('cb:' + ip, 30, 3600 * 1000)) return json(res, 429, { error: 'rate' });
+      const r = setCallback(await readBody(req));
       return json(res, r.status, r.body);
     }
 

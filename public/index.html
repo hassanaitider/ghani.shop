@@ -288,7 +288,15 @@
           <div><dt data-i18n="ok.id"></dt><dd id="okId"></dd></div>
           <div><dt data-i18n="ok.total"></dt><dd id="okTotal"></dd></div>
         </dl>
-        <button class="btn btn--ghost" id="again" type="button" data-i18n="ok.again"></button>
+        <div class="cb" id="cb">
+          <h4 data-i18n="ok.cb.title"></h4>
+          <div class="cb__opts">
+            <button class="cb__opt" type="button" data-slot="morning"><b data-i18n="ok.cb.morning"></b><span>10:00 – 13:00</span></button>
+            <button class="cb__opt" type="button" data-slot="afternoon"><b data-i18n="ok.cb.afternoon"></b><span>14:00 – 17:00</span></button>
+            <button class="cb__opt" type="button" data-slot="evening"><b data-i18n="ok.cb.evening"></b><span>18:00 – 21:00</span></button>
+          </div>
+          <p class="cb__done" id="cbDone" hidden></p>
+        </div>
       </div>
     </div>
   </div>

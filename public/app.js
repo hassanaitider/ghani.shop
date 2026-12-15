@@ -455,8 +455,16 @@
     $('#orderForm').hidden = true; $('#confirm').hidden = false;
     $('#confirm').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+  function renderCallback() {
+    const done = $('#cbDone');
+    $('#cb').querySelectorAll('.cb__opt').forEach(function (b) { b.classList.toggle('on', !!lastOrder && b.dataset.slot === lastOrder.cbSlot); });
+    done.hidden = !(lastOrder && lastOrder.cbSlot);
+    if (!done.hidden) done.textContent = t('ok.cb.done', { slot: t('ok.cb.' + lastOrder.cbSlot) + ' (' + CB_HOURS[lastOrder.cbSlot] + ')' });
+  }
+  const CB_HOURS = { morning: '10:00–13:00', afternoon: '14:00–17:00', evening: '18:00–21:00' };
   function renderConfirm() {
     if (!lastOrder) return;
+    renderCallback();
     $('#okMsg').textContent = t('ok.msg', { name: lastOrder.name || '', phone: lastOrder.phone || '' });
     $('#okId').textContent = lastOrder.id;
     $('#okTotal').textContent = lastOrder.amounts ? GS.format(lastOrder.amounts.total, lastOrder.currency, i18n.get()) : '';
@@ -510,10 +518,13 @@
       const q = currentQuote();
       trackPixel('InitiateCheckout', { value: q.total, currency: q.currency, content_ids: [state.product.id], content_type: 'product', num_items: q.qty });
     });
-    $('#again').addEventListener('click', function () {
-      form.reset(); state.cross.clear(); state.addons.clear(); state.qty = 1; sizeSig = ''; lastOrder = null;
-      renderCountries(); $('#confirm').hidden = true; form.hidden = false;
-      renderVariants(); renderAddons(); renderCross(); renderBundles(); renderSummary();
+    $('#cb').addEventListener('click', function (e) {
+      const btn = e.target.closest('.cb__opt');
+      if (!btn || !lastOrder || !lastOrder.cbToken) return;
+      const slot = btn.dataset.slot;
+      fetch('/api/orders/callback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: lastOrder.id, token: lastOrder.cbToken, slot: slot }) })
+        .then(function (r) { if (!r.ok) throw new Error('cb'); lastOrder.cbSlot = slot; renderCallback(); })
+        .catch(function () { const d = $('#cbDone'); d.textContent = t('ok.cb.err'); d.hidden = false; });
     });
 
     loadConfig();
