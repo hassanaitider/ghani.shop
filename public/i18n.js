@@ -164,7 +164,7 @@ window.I18N = {
     'ok.msg': 'Merci {name} ! Notre équipe vous appellera au {phone} pour confirmer la livraison.',
     'ok.id': 'N° de commande',
     'ok.total': 'À payer à la livraison',
-    'ok.cb.title': 'Quand préférez-vous être appelé pour confirmer la commande ?', 'ok.cb.morning': 'Matin', 'ok.cb.afternoon': 'Après-midi', 'ok.cb.evening': 'Soir', 'ok.cb.am': 'Matin', 'ok.cb.noon': 'Midi', 'ok.cb.pm': 'Soir',
+    'ok.cb.title': 'Quand préférez-vous être appelé pour confirmer la commande ? (optionnel)', 'ok.cb.morning': 'Matin', 'ok.cb.afternoon': 'Après-midi', 'ok.cb.evening': 'Soir', 'ok.cb.am': 'Matin', 'ok.cb.noon': 'Midi', 'ok.cb.pm': 'Soir',
     'ok.cb.done': 'Merci ! Nous vous appellerons : {slot}.', 'ok.cb.err': 'Enregistrement impossible, réessayez.',
     'a.d.callback': 'Heure d’appel',
 
@@ -549,7 +549,7 @@ window.I18N = {
     'ok.msg': 'Thank you {name}! Our team will call {phone} to confirm delivery.',
     'ok.id': 'Order number',
     'ok.total': 'To pay on delivery',
-    'ok.cb.title': 'When would you like us to call you to confirm the order?', 'ok.cb.morning': 'Morning', 'ok.cb.afternoon': 'Afternoon', 'ok.cb.evening': 'Evening', 'ok.cb.am': 'Morning', 'ok.cb.noon': 'Midday', 'ok.cb.pm': 'Evening',
+    'ok.cb.title': 'When would you like us to call you to confirm the order? (optional)', 'ok.cb.morning': 'Morning', 'ok.cb.afternoon': 'Afternoon', 'ok.cb.evening': 'Evening', 'ok.cb.am': 'Morning', 'ok.cb.noon': 'Midday', 'ok.cb.pm': 'Evening',
     'ok.cb.done': 'Thank you! We will call you: {slot}.', 'ok.cb.err': 'Could not save, please try again.',
     'a.d.callback': 'Call time',
 
@@ -787,7 +787,7 @@ window.I18N.sw = {
   'sum.title': 'Muhtasari', 'sum.discount': 'Punguzo la kifurushi', 'sum.shipping': 'Usafirishaji', 'sum.free': 'Bure', 'sum.total': 'Jumla ya kulipa ukipokea',
   'order.submit': 'Thibitisha oda yangu', 'order.sending': 'Inatuma…', 'order.cod': 'Lipa pesa taslimu unapopokea. Unaweza kukagua kifurushi kabla ya kulipa.',
   'order.err.stock': 'Bidhaa hazitoshi. Zimebaki {n}.', 'order.err.net': 'Oda haikutumwa. Tafadhali jaribu tena baadaye kidogo.', 'order.err.rate': 'Majaribio mengi mno. Tafadhali jaribu tena baadaye.',
-  'ok.title': 'Oda imethibitishwa!', 'ok.msg': 'Asante {name}! Timu yetu itapiga {phone} kuthibitisha uwasilishaji.', 'ok.id': 'Namba ya oda', 'ok.total': 'Ya kulipa ukipokea', 'ok.cb.title': 'Ungependa tukupigie simu saa ngapi kuthibitisha oda?', 'ok.cb.morning': 'Asubuhi', 'ok.cb.afternoon': 'Alasiri', 'ok.cb.evening': 'Jioni', 'ok.cb.am': 'Asubuhi', 'ok.cb.noon': 'Mchana', 'ok.cb.pm': 'Jioni', 'ok.cb.done': 'Asante! Tutakupigia: {slot}.', 'ok.cb.err': 'Imeshindwa kuhifadhi, jaribu tena.',
+  'ok.title': 'Oda imethibitishwa!', 'ok.msg': 'Asante {name}! Timu yetu itapiga {phone} kuthibitisha uwasilishaji.', 'ok.id': 'Namba ya oda', 'ok.total': 'Ya kulipa ukipokea', 'ok.cb.title': 'Ungependa tukupigie simu saa ngapi kuthibitisha oda? (si lazima)', 'ok.cb.morning': 'Asubuhi', 'ok.cb.afternoon': 'Alasiri', 'ok.cb.evening': 'Jioni', 'ok.cb.am': 'Asubuhi', 'ok.cb.noon': 'Mchana', 'ok.cb.pm': 'Jioni', 'ok.cb.done': 'Asante! Tutakupigia: {slot}.', 'ok.cb.err': 'Imeshindwa kuhifadhi, jaribu tena.',
   'addons.title': 'Kamilisha oda yako', 'addons.add': 'Ongeza', 'addons.added': 'Imeongezwa ✓',
   'foot.rights': 'Haki zote zimehifadhiwa.'
 };
