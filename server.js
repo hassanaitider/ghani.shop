@@ -767,6 +767,7 @@ function createOrder(b) {
    A Sheets problem must never fail an order: errors are only logged. */
 const SHEET_STORE = 'ghani.shop';
 const SHEET_PRODUCT_ID = 'sacs-pvc';
+const SHEET_BAGS_PER_UNIT = 2; // one sold unit (offer 1/2/3) is a pack of 2 bags; the sheet counts real bags like cargolf.net: 2, 4, 6
 function sheetWebhookUrl() {
   const u = String(process.env.GOOGLE_SHEETS_WEBHOOK_URL_TZ || '').trim();
   return /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(u) ? u : '';
@@ -779,7 +780,7 @@ function sheetPayload(o) {
     phone: o.customer.phone,
     city: o.shipping.city,
     address: o.shipping.address,
-    quantity: o.qty,
+    quantity: o.qty * SHEET_BAGS_PER_UNIT,
     totalPrice: Math.round(o.amounts.total * 100) / 100,
     currency: o.currency,
     store: SHEET_STORE
