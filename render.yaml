@@ -11,6 +11,8 @@ services:
         value: 20
       - key: ADMIN_PASSWORD
         sync: false          # set it in the Render dashboard
+      - key: GOOGLE_SHEETS_WEBHOOK_URL_TZ   # Apps Script /exec URL of the Tanzania orders sheet (same as cargolf.net)
+        sync: false
       - key: DATA_DIR        # store.json (countries, products, orders) lives on the persistent disk
         value: /opt/render/project/src/data
       - key: TRUST_PROXY     # real client IP comes from X-Forwarded-For (rate limiting)

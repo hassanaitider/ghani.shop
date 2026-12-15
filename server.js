@@ -752,10 +752,57 @@ function createOrder(b) {
   };
   db.orders.unshift(order);
   save();
+  exportOrderToSheet(order);
   return { status: 201, body: { order: {
     id: order.id, qty: order.qty, cross: order.cross, currency: order.currency,
     amounts: order.amounts, name: name, phone: phone, city: city, country: country.code, cbToken: order.cbToken
   }, stock: product.stock } };
+}
+
+/* Google Sheet export (same Apps Script webhook as cargolf.net's Tanzania sheet, docs/google-sheets-webhook-tz.gs).
+   Set GOOGLE_SHEETS_WEBHOOK_URL_TZ in the host's environment (never in the repo).
+   That script only accepts country=TZ and writes a fixed SKU ("SAC 2 9603"), so only Tanzania orders of the
+   storage-bag product are sent. Columns written by the script, in order: Order ID (left empty), Product Skus,
+   Customer name, Phone number, City, Address, quantities, Total prices, Store -> Store is always "ghani.shop".
+   A Sheets problem must never fail an order: errors are only logged. */
+const SHEET_STORE = 'ghani.shop';
+const SHEET_PRODUCT_ID = 'sacs-pvc';
+function sheetWebhookUrl() {
+  const u = String(process.env.GOOGLE_SHEETS_WEBHOOK_URL_TZ || '').trim();
+  return /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(u) ? u : '';
+}
+function sheetPayload(o) {
+  return {
+    country: o.shipping.country,
+    orderId: o.id,
+    customerName: o.customer.name,
+    phone: o.customer.phone,
+    city: o.shipping.city,
+    address: o.shipping.address,
+    quantity: o.qty,
+    totalPrice: Math.round(o.amounts.total * 100) / 100,
+    currency: o.currency,
+    store: SHEET_STORE
+  };
+}
+async function postToSheet(url, body) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain: Apps Script reads the raw body
+    body: JSON.stringify(body),
+    redirect: 'follow',
+    signal: AbortSignal.timeout(15000)
+  });
+  const text = await r.text();
+  if (!(r.ok && /"status"\s*:\s*"success"/.test(text))) throw new Error(r.status + ' ' + text.slice(0, 200));
+}
+function exportOrderToSheet(o) {
+  const url = sheetWebhookUrl();
+  if (!url || o.shipping.country !== 'TZ' || o.productId !== SHEET_PRODUCT_ID) return;
+  const body = sheetPayload(o);
+  postToSheet(url, body)
+    .catch(function () { return new Promise(function (r) { setTimeout(r, 2000); }).then(function () { return postToSheet(url, body); }); })
+    .catch(function (e) { console.error('google sheets export failed', o.id, e.message); });
 }
 
 const CALLBACK_SLOTS = ['am', 'noon', 'pm']; // service hours 09:00-17:00: 09:00-12:00, 12:00-14:30, 14:30-17:00 (older orders may hold the retired keys morning/afternoon/evening)
