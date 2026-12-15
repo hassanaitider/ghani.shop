@@ -479,7 +479,7 @@ const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://connect.facebook.net; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://*.conversionsapigateway.com https://*.on.aws; frame-ancestors 'none'"
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://connect.facebook.net https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://*.conversionsapigateway.com https://*.on.aws https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com/ccm/ https://www.google.com/rmkt/ https://ad.doubleclick.net https://googleads.g.doubleclick.net https://www.googleadservices.com; frame-src https://www.googletagmanager.com; frame-ancestors 'none'"
 };
 
 function send(res, status, body, headers) {
