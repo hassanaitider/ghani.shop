@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ghani Shop</title>
-  <meta name="description" content="Ghani Shop — Paiement à la livraison / Cash on delivery.">
+  <title>Ghani Shop — SolarGlow 3-en-1 Lantern</title>
+  <meta name="description" content="SolarGlow : lanterne solaire 3-en-1 (lumière, batterie externe, SOS). Paiement à la livraison. / Solar lantern, power bank & SOS. Cash on delivery.">
   <meta name="theme-color" content="#0b1220">
   <link rel="icon" type="image/png" href="/media/logo-icon.png">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/early.js"></script>
 </head>
 <body class="pending">
 <script src="/gtm-init.js"></script>
@@ -17,7 +16,7 @@
 <!-- ========== NAV ========== -->
 <header class="nav" id="top">
   <div class="container nav__in">
-    <a class="logo" id="logoLink" href="/" aria-label="Ghani Shop">
+    <a class="logo" href="/" aria-label="Ghani Shop">
       <img class="logo__img" src="/media/logo.png" alt="Ghani Shop">
     </a>
     <nav class="nav__links" aria-label="Main" data-rich>
@@ -99,76 +98,6 @@
   </div>
 </section>
 
-<!-- ========== ORDER ========== -->
-<section class="section section--order" id="order">
-  <div class="container container--narrow">
-    <div class="head">
-      <span class="eyebrow" data-i18n="order.eyebrow"></span>
-      <h2 data-i18n="order.title"></h2>
-      <p class="muted" data-i18n="order.sub"></p>
-    </div>
-
-    <div class="order" id="orderWrap">
-      <form id="orderForm" novalidate autocomplete="on">
-                <div class="bundles" id="bundles"></div>
-
-        <div class="qty">
-          <span data-i18n="qty.label"></span>
-          <div class="stepper">
-            <button type="button" id="qtyMinus" aria-label="-">−</button>
-            <output id="qtyVal">1</output>
-            <button type="button" id="qtyPlus" aria-label="+">+</button>
-          </div>
-        </div>
-
-        <div class="fields">
-          <label class="field"><span data-i18n="f.name"></span>
-            <input name="name" required maxlength="80" autocomplete="name"><em class="err" data-i18n="f.err"></em></label>
-          <label class="field"><span data-i18n="f.country"></span>
-            <select name="country" required autocomplete="country"></select><em class="err" data-i18n="f.err"></em></label>
-          <label class="field"><span data-i18n="f.phone"></span>
-            <div class="phone"><i id="dial">+</i><input name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel-national"></div><em class="err" data-i18n="f.err"></em></label>
-          <label class="field" id="sizeField" hidden><span data-i18n="f.size"></span>
-            <select name="size"></select><em class="err" data-i18n="f.err"></em></label>
-          <label class="field field--full" id="colorField" hidden><span data-i18n="f.color"></span>
-            <input name="color" maxlength="40" data-i18n-ph="f.color.ph"><em class="err" data-i18n="f.err"></em></label>
-          <label class="field"><span data-i18n="f.city"></span>
-            <input name="city" required maxlength="80" autocomplete="address-level2"><em class="err" data-i18n="f.err"></em></label>
-          <label class="field field--full"><span data-i18n="f.address"></span>
-            <input name="address" required maxlength="200" autocomplete="street-address"><em class="err" data-i18n="f.err"></em></label>
-          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        </div>
-
-        <div class="addons" id="addons" hidden></div>
-
-        <div class="summary" id="summary" aria-live="polite"></div>
-
-        <p class="formerr" id="formErr" role="alert" hidden></p>
-        <button class="btn btn--primary btn--lg btn--block" id="submitBtn" type="submit" data-i18n="order.submit"></button>
-        <p class="cod muted small"><span data-icon="cash"></span><span data-i18n="order.cod"></span></p>
-      </form>
-
-      <div class="confirm" id="confirm" hidden>
-        <div class="confirm__check" data-icon="check"></div>
-        <h3 data-i18n="ok.title"></h3>
-        <p id="okMsg"></p>
-        <dl class="confirm__dl">
-          <div><dt data-i18n="ok.id"></dt><dd id="okId"></dd></div>
-          <div><dt data-i18n="ok.total"></dt><dd id="okTotal"></dd></div>
-        </dl>
-        <div class="cb" id="cb">
-          <h4 data-i18n="ok.cb.title"></h4>
-          <div class="cb__opts">
-            <button class="cb__opt" type="button" data-slot="am"><b data-i18n="ok.cb.am"></b><span>09:00 – 12:00</span></button>
-            <button class="cb__opt" type="button" data-slot="noon"><b data-i18n="ok.cb.noon"></b><span>12:00 – 14:30</span></button>
-            <button class="cb__opt" type="button" data-slot="pm"><b data-i18n="ok.cb.pm"></b><span>14:30 – 17:00</span></button>
-          </div>
-          <p class="cb__done" id="cbDone" hidden></p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 <!-- ========== LANDING PAGE BLOCKS (built in the admin) ========== -->
 <section class="landing" id="landing" hidden></section>
 
@@ -263,7 +192,7 @@
     <div class="grid3">
       <figure class="review"><span class="stars" data-stars="5"></span><blockquote data-i18n="rev.1"></blockquote><figcaption><span class="avatar">S</span><span><b>Sandrine M.</b><small>Douala 🇨🇲 · <em data-i18n="rev.verified"></em></small></span></figcaption></figure>
       <figure class="review"><span class="stars" data-stars="5"></span><blockquote data-i18n="rev.2"></blockquote><figcaption><span class="avatar">K</span><span><b>Kwame A.</b><small>Accra 🇬🇭 · <em data-i18n="rev.verified"></em></small></span></figcaption></figure>
-      <figure class="review"><span class="stars" data-stars="5"></span><blockquote data-i18n="rev.3"></blockquote><figcaption><span class="avatar">M</span><span><b>Moussa D.</b><small>Dakar 🇸🇳 · <em data-i18n="rev.verified"></em></small></span></figcaption></figure>
+      <figure class="review"><span class="stars" data-stars="5"></span><blockquote data-i18n="rev.3"></blockquote><figcaption><span class="avatar">M</span><span><b>Marek T.</b><small>Kraków 🇵🇱 · <em data-i18n="rev.verified"></em></small></span></figcaption></figure>
     </div>
     <p class="muted small center" data-i18n="rev.sample"></p>
   </div>
@@ -298,6 +227,76 @@
   </div>
 </section>
 
+<!-- ========== ORDER ========== -->
+<section class="section section--order" id="order">
+  <div class="container container--narrow">
+    <div class="head">
+      <span class="eyebrow" data-i18n="order.eyebrow"></span>
+      <h2 data-i18n="order.title"></h2>
+      <p class="muted" data-i18n="order.sub"></p>
+    </div>
+
+    <div class="order" id="orderWrap">
+      <form id="orderForm" novalidate autocomplete="on">
+                <div class="bundles" id="bundles"></div>
+
+        <div class="qty">
+          <span data-i18n="qty.label"></span>
+          <div class="stepper">
+            <button type="button" id="qtyMinus" aria-label="-">−</button>
+            <output id="qtyVal">1</output>
+            <button type="button" id="qtyPlus" aria-label="+">+</button>
+          </div>
+        </div>
+
+        <div class="fields">
+          <label class="field"><span data-i18n="f.name"></span>
+            <input name="name" required maxlength="80" autocomplete="name"><em class="err" data-i18n="f.err"></em></label>
+          <label class="field"><span data-i18n="f.country"></span>
+            <select name="country" required autocomplete="country"></select><em class="err" data-i18n="f.err"></em></label>
+          <label class="field"><span data-i18n="f.phone"></span>
+            <div class="phone"><i id="dial">+</i><input name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel-national"></div><em class="err" data-i18n="f.err"></em></label>
+          <label class="field" id="sizeField" hidden><span data-i18n="f.size"></span>
+            <select name="size"></select><em class="err" data-i18n="f.err"></em></label>
+          <label class="field field--full" id="colorField" hidden><span data-i18n="f.color"></span>
+            <input name="color" maxlength="40" data-i18n-ph="f.color.ph"><em class="err" data-i18n="f.err"></em></label>
+          <label class="field"><span data-i18n="f.city"></span>
+            <input name="city" required maxlength="80" autocomplete="address-level2"><em class="err" data-i18n="f.err"></em></label>
+          <label class="field field--full"><span data-i18n="f.address"></span>
+            <input name="address" required maxlength="200" autocomplete="street-address"><em class="err" data-i18n="f.err"></em></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+
+        <div class="addons" id="addons" hidden></div>
+
+        <div class="summary" id="summary" aria-live="polite"></div>
+
+        <p class="formerr" id="formErr" role="alert" hidden></p>
+        <button class="btn btn--primary btn--lg btn--block" id="submitBtn" type="submit" data-i18n="order.submit"></button>
+        <p class="cod muted small"><span data-icon="cash"></span><span data-i18n="order.cod"></span></p>
+      </form>
+
+      <div class="confirm" id="confirm" hidden>
+        <div class="confirm__check" data-icon="check"></div>
+        <h3 data-i18n="ok.title"></h3>
+        <p id="okMsg"></p>
+        <dl class="confirm__dl">
+          <div><dt data-i18n="ok.id"></dt><dd id="okId"></dd></div>
+          <div><dt data-i18n="ok.total"></dt><dd id="okTotal"></dd></div>
+        </dl>
+        <div class="cb" id="cb">
+          <h4 data-i18n="ok.cb.title"></h4>
+          <div class="cb__opts">
+            <button class="cb__opt" type="button" data-slot="am"><b data-i18n="ok.cb.am"></b><span>09:00 – 12:00</span></button>
+            <button class="cb__opt" type="button" data-slot="noon"><b data-i18n="ok.cb.noon"></b><span>12:00 – 14:30</span></button>
+            <button class="cb__opt" type="button" data-slot="pm"><b data-i18n="ok.cb.pm"></b><span>14:30 – 17:00</span></button>
+          </div>
+          <p class="cb__done" id="cbDone" hidden></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="footer">

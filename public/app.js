@@ -109,7 +109,7 @@
       gallerySig = sig;
       $('.gallery').hidden = !list.length; document.body.classList.toggle('nomedia', !list.length);
       $('#stage').innerHTML = list.length
-        ? '<img class="scene scene--img" src="' + esc(list[state.mediaIdx]) + '" alt="' + esc(state.product.name) + '" fetchpriority="high" decoding="async">'
+        ? '<img class="scene scene--img" src="' + esc(list[state.mediaIdx]) + '" alt="' + esc(state.product.name) + '">'
         : '<div class="stage__ph" aria-hidden="true">⚡</div>';
       $('#thumbs').innerHTML = list.length > 1 ? list.map(function (u, i) {
         return '<button type="button" class="thumb thumb--img' + (i === state.mediaIdx ? ' is-active' : '') + '" data-media="' + i + '" aria-label="' + (i + 1) + '"><img src="' + esc(u) + '" alt=""></button>';
@@ -127,7 +127,7 @@
   function renderDemo() {
     const names = ['cut', 'charge', 'solar'];
     $('#demoGrid').innerHTML = names.map(function (n, i) {
-      return '<article class="demo"><div class="demo__media">' + sceneHTML(n) + '</div>' +
+      return '<article class="demo"><div class="demo__media">' + sceneHTML(n) + '<span class="demo__tag">GIF</span></div>' +
         '<div class="demo__body"><span class="step">' + (i + 1) + '</span><h3>' + t('demo.' + (i + 1) + '.t') + '</h3><p>' + t('demo.' + (i + 1) + '.d') + '</p></div></article>';
     }).join('');
   }
@@ -218,7 +218,7 @@
     el.hidden = !blocks.length;
     el.innerHTML = blocks.map(function (b, i) {
       return '<div class="lp' + (i % 2 ? ' lp--rev' : '') + '"><div class="container lp__in">' +
-        (b.media ? '<div class="lp__media"><img src="' + esc(b.media) + '" alt="' + esc(b.title) + '" loading="lazy" decoding="async"></div>' : '') +
+        (b.media ? '<div class="lp__media"><img src="' + esc(b.media) + '" alt="' + esc(b.title) + '" loading="lazy"></div>' : '') +
         '<div class="lp__text">' + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div></div></div>';
     }).join('');
   }
@@ -229,7 +229,7 @@
     sec.hidden = !list.length;
     if (!list.length) return;
     const lg = i18n.get(), fr = lg === 'fr', sw = lg === 'sw', loc = fr ? 'fr-FR' : sw ? 'sw-KE' : 'en-GB';
-    $('#prTitle').textContent = t('pr.title');
+    $('#prTitle').textContent = fr ? 'Avis clients' : sw ? 'Maoni ya wateja' : 'Customer reviews';
     $('#prList').innerHTML = list.map(function (r) {
       const d = r.date ? new Date(r.date + 'T00:00:00') : null;
       const meta = [fr ? (r.countryFr || r.country) : sw ? (r.countrySw || r.country) : r.country, d && !isNaN(d) ? d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) : '']
@@ -273,16 +273,11 @@
   }
   function renderChangeCountry() {
     const a = $('#changeCountry');
-    a.textContent = state.country ? (state.country.flag || flag(state.country.code)) + ' ' + state.country[i18n.get() === 'fr' ? 'fr' : 'en'] : '';
-    if (state.country) { a.href = '/' + state.country.slug; $('#logoLink').href = '/' + state.country.slug; }
+    a.textContent = state.country ? (state.country.flag || flag(state.country.code)) + ' ' + state.country[i18n.get()] : '';
+    if (state.country) a.href = '/' + state.country.slug;
   }
-  let earlyCfg = window.__cfg; window.__cfg = null;
-  let cfgBusy = false;
-  function loadConfig(forLang) {
-    cfgBusy = true;
-    let req = earlyCfg; earlyCfg = null;
-    if (!req) req = fetch('/api/config?country=' + encodeURIComponent(SLUG) + '&product=' + encodeURIComponent(PID) + (forLang ? '&lang=' + forLang : ''), { cache: 'no-store' });
-    return Promise.resolve(req).then(function (r) {
+  function loadConfig() {
+    return fetch('/api/config?country=' + encodeURIComponent(SLUG) + '&product=' + encodeURIComponent(PID), { cache: 'no-store' }).then(function (r) {
       if (r.status === 404) { location.replace('/'); throw new Error('unknown country'); }
       return r.json();
     }).then(function (c) {
@@ -290,17 +285,12 @@
       state.products = c.products; pickProduct();
       if (!state.product) return;
       document.documentElement.dataset.country = c.country.code;
-      i18n.forCountry(c.country.lang, c.country.code);
-      // product texts come in the language of the page: ask again when it differs from what the server sent
-      const wantLang = i18n.get() === 'fr' ? 'fr' : 'en';
-      if (!forLang && c.lang && c.lang !== wantLang) return loadConfig(wantLang);
-      document.documentElement.dataset.country = c.country.code;
       document.documentElement.dataset.product = state.product.id;
       i18n.forCountry(c.country.lang, c.country.code);
       $$('[data-lang="sw"]').forEach(function (b) { b.hidden = i18n.swCountries.indexOf(c.country.code) < 0; });
       renderChangeCountry(); renderCountries(); renderProductContent(); renderStock(); renderPrices();
     }).catch(function () { /* offline: keep what is on screen */ })
-      .then(function () { cfgBusy = false; document.body.classList.remove('pending'); });
+      .then(function () { document.body.classList.remove('pending'); });
   }
 
   /* ---------------- FAQ ---------------- */
@@ -339,14 +329,6 @@
   }
 
   /* ---------------- bundles / quantity / summary ---------------- */
-  // offer names are stored per country ("2 sacs", "1 pièce"): show them in the language of the page
-  function offerLabel(l) {
-    if (!l) return l;
-    const lg = i18n.get();
-    if (lg === 'fr') return l.replace(/\bbags?\b/i, function (m) { return m.toLowerCase() === 'bag' ? 'sac' : 'sacs'; }).replace(/\bpieces?\b/i, function (m) { return m.toLowerCase() === 'piece' ? 'pièce' : 'pièces'; });
-    if (lg === 'en') return l.replace(/\bsacs?\b/i, function (m) { return m.toLowerCase() === 'sac' ? 'bag' : 'bags'; }).replace(/\bpièces?\b/i, function (m) { return m.toLowerCase() === 'pièce' ? 'piece' : 'pieces'; });
-    return l;
-  }
   function renderBundles() {
     const p = state.product, list = p ? p.bundles || [] : GS.BUNDLES.map(function (b) { return { qty: b.qty, off: b.off * 100, label: '' }; });
     $('#bundles').hidden = !list.length;
@@ -355,11 +337,10 @@
       const active = state.qty === b.qty || (i === list.length - 1 && state.qty > b.qty);
       // the SolarGlow offer keeps its translated 1 / 2 / 3 labels; custom offers use their own label
       const stock = !b.label && p && p.rich && b.qty === i + 1 && i < 3;
-      const title = offerLabel(b.label) || (stock ? t('bundle.' + (i + 1) + '.t') : (b.qty === 1 ? t('bundle.generic.1') : t('bundle.generic.n', { n: b.qty })));
+      const title = b.label || (stock ? t('bundle.' + (i + 1) + '.t') : (b.qty === 1 ? t('bundle.generic.1') : t('bundle.generic.n', { n: b.qty })));
       const desc = stock ? t('bundle.' + (i + 1) + '.d')
-        : (b.off ? '−' + Math.round(b.off) + '%' + (q.shipping === 0 && b.qty > 1 && p && p.shipping > 0 ? ' + ' + t('bundle.free') : '') : '');
-      const over = stockLeft() > 0 && b.qty > stockLeft();
-      return '<button type="button" class="bundle' + (active ? ' is-active' : '') + (over ? ' is-off' : '') + '" data-qty="' + b.qty + '"' + (over ? ' disabled' : '') + '>' +
+        : (b.off ? '−' + Math.round(b.off) + '%' + (q.shipping === 0 && b.qty > 1 ? ' + ' + t('bundle.free') : '') : '');
+      return '<button type="button" class="bundle' + (active ? ' is-active' : '') + '" data-qty="' + b.qty + '">' +
         (stock && b.qty === 2 ? '<span class="bundle__pop">' + t('bundle.pop') + '</span>' : '') +
         '<b>' + esc(title) + '</b><small>' + esc(desc) + '</small>' +
         '<span class="bundle__p">' + fmt(q.subtotal - q.discount) + '</span>' +
@@ -373,7 +354,7 @@
   // plain products: the chosen offer's name (e.g. "2 bags"), or the product name when no offer matches; no "× qty" suffix
   function summaryName() {
     const hit = (state.product.bundles || []).find(function (b) { return b.qty === state.qty && b.label; });
-    return hit ? offerLabel(hit.label) : state.product.name;
+    return hit ? hit.label : state.product.name;
   }
   function renderSummary() {
     const q = currentQuote();
@@ -392,7 +373,7 @@
   }
   function row(a, b, cls) { return '<div class="sum__row"><span>' + a + '</span><span class="' + (cls || '') + '">' + b + '</span></div>'; }
   function setQty(n) {
-    state.qty = Math.max(1, Math.min(GS.PRODUCT.maxQty, Math.max(1, stockLeft()), n));
+    state.qty = Math.max(1, Math.min(GS.PRODUCT.maxQty, n));
     renderBundles(); renderSummary();
   }
 
@@ -400,7 +381,7 @@
   function renderCountries() {
     const sel = $('#orderForm [name=country]');
     if (!state.country) { sel.innerHTML = ''; return; }
-    sel.innerHTML = '<option value="' + state.country.code + '">' + esc(state.country[i18n.get() === 'fr' ? 'fr' : 'en']) + '</option>';
+    sel.innerHTML = '<option value="' + state.country.code + '">' + esc(state.country[i18n.get()]) + '</option>';
     sel.value = state.country.code;
     $('#dial').textContent = '+' + state.country.dial;
   }
@@ -501,20 +482,11 @@
     const open = $('.faq__item.is-open .faq__a'); if (open) open.style.maxHeight = open.scrollHeight + 'px';
   }
 
-  // pause the looping scenes while they are off screen (lighter on cheap phones)
-  function initScenePause() {
-    if (!('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { e.target.classList.toggle('is-paused', !e.isIntersecting); });
-    });
-    $$('.stage, .demo__media').forEach(function (el) { io.observe(el); });
-  }
-
   function init() {
     $('#year').textContent = new Date().getFullYear();
     i18n.apply(); renderAll(); initFaq();
 
-    document.addEventListener('langchange', function () { pickProduct(); renderAll(); renderAddons(); renderProductReviews(); if (state.country && !cfgBusy) loadConfig(i18n.get() === 'fr' ? 'fr' : 'en'); });
+    document.addEventListener('langchange', function () { pickProduct(); renderAll(); renderAddons(); renderProductReviews(); });
     $$('[data-lang]').forEach(function (b) { b.addEventListener('click', function () { i18n.set(b.dataset.lang); }); });
     $('#thumbs').addEventListener('click', function (e) {
       const m = e.target.closest('[data-media]');
@@ -559,8 +531,7 @@
     });
 
     loadConfig();
-    setInterval(function () { if (!document.hidden) loadConfig(i18n.get() === 'fr' ? 'fr' : 'en'); }, 60000);
-    initScenePause();
+    setInterval(loadConfig, 20000);
   }
   init();
 })();
