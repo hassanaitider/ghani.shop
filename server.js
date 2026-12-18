@@ -413,8 +413,8 @@ function publicCountry(c) {
 }
 function publicCategory(c) { return { id: c.id, en: c.en, fr: c.fr }; }
 // In a francophone country the French version of each field is shown when it exists; other countries keep the original text and images.
-function publicProduct(p) {
-  const fr = GS.isFrancophone(p.countryCode);
+function publicProduct(p, lang) {
+  const fr = lang ? lang === 'fr' : GS.isFrancophone(p.countryCode);
   const gal = p.gallery || [], galFr = p.galleryFr || [];
   return {
     id: p.id, name: fr ? (p.nameFr || p.name) : p.name, description: fr ? (p.descriptionFr || p.description) : p.description,
@@ -462,8 +462,8 @@ function swMarket(c) {
   return { currency: c.currency, prices: [unit, step(unit * 2 * 0.9), step(unit * 3 * 0.8)] };
 }
 // The shop lists skip unlisted products (ad landing pages); a product page asks for its own id to get it back.
-function configProducts(code, wantedId) {
-  return visibleProducts(code).filter(function (p) { return !p.unlisted || p.id === wantedId; }).map(publicProduct);
+function configProducts(code, wantedId, lang) {
+  return visibleProducts(code).filter(function (p) { return !p.unlisted || p.id === wantedId; }).map(function (p) { return publicProduct(p, lang); });
 }
 function snapshot() { return { countries: db.countries, categories: db.categories, products: db.products }; }
 
@@ -687,14 +687,11 @@ function createOrder(b) {
   const country = db.countries.find(function (c) { return c.code === clean(b.country, 2) && c.active; });
   const city = clean(b.city, 80);
   const address = clean(b.address, 200);
-  const email = clean(b.email, 100);
-  const note = clean(b.note, 300);
   if (name.length < 2) errors.name = 1;
   if (!country) errors.country = 1;
   if (phoneDigits.length < 6 || phoneDigits.length > 15) errors.phone = 1;
   if (city.length < 2) errors.city = 1;
   if (address.length < 5) errors.address = 1;
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 1;
   let product = null, color = '', size = '';
   const addonProducts = [];
   if (country) {
@@ -731,7 +728,7 @@ function createOrder(b) {
     createdAt: new Date().toISOString(),
     status: 'new',
     stockHeld: true,
-    customer: { name: name, phone: phone, email: email },
+    customer: { name: name, phone: phone, email: '' },
     shipping: { country: country.code, countryName: { en: country.en, fr: country.fr }, region: country.region, city: city, address: address },
     productId: product.id,
     productName: product.name,
@@ -744,7 +741,7 @@ function createOrder(b) {
     amounts: { unit: q.unit, subtotal: q.subtotal, discount: q.discount, cross: q.crossTotal, addons: q.addonTotal, shipping: q.shipping, total: q.total },
     totalEUR: q.totalEUR,
     lang: b.lang === 'fr' ? 'fr' : 'en',
-    note: note,
+    note: '',
     adminNote: '',
     callback: { slot: '', at: '' }, // preferred call-back window chosen by the customer on the confirmation screen
     cbToken: crypto.randomBytes(8).toString('hex'), // only the browser that placed the order can set it
@@ -1022,10 +1019,13 @@ async function handleApi(req, res, url) {
       if (!slug) return json(res, 200, { rates: db.rates });
       const c = findBySlug(slug);
       if (!c || !c.active) return json(res, 404, { error: 'unknown country' });
+      const wantLang = clean(url.searchParams.get('lang'), 2);
+      const lang = wantLang === 'fr' || wantLang === 'en' ? wantLang : '';
       return json(res, 200, {
+        lang: lang || publicCountry(c).lang,
         country: publicCountry(c),
         categories: categoriesOf(c.code).filter(function (x) { return x.active; }).map(publicCategory),
-        products: configProducts(c.code, clean(url.searchParams.get('product'), 80)),
+        products: configProducts(c.code, clean(url.searchParams.get('product'), 80), lang),
         rates: db.rates
       });
     }
@@ -1254,6 +1254,7 @@ function serveStatic(req, res, url) {
     return sendFile(req, res, path.join(UPLOAD_DIR, m[1]), 'public, max-age=31536000, immutable');
   }
   if (p === '/index.html' || p === '/country.html') return redirect(res, 301, '/');
+  if (p.startsWith('/media/')) return sendFile(req, res, path.normalize(path.join(PUBLIC, p)).startsWith(PUBLIC + path.sep) ? path.normalize(path.join(PUBLIC, p)) : '', 'public, max-age=86400, must-revalidate');
   if (p === '/') p = '/home.html';
   else if (p === '/socket-wrench' || p === '/socket-wrench/') {
     // ad link: ?country=<slug or code> goes straight to that country's page, otherwise the country picker
@@ -1264,6 +1265,8 @@ function serveStatic(req, res, url) {
   }
   else if (p === '/admin') p = '/admin.html';
   else {
+    const mixed = p.match(/^\/([A-Za-z0-9-]+)(\/[A-Za-z0-9_-]+)?\/?$/);
+    if (mixed && mixed[1] !== mixed[1].toLowerCase() && findBySlug(mixed[1].toLowerCase())) return redirect(res, 301, '/' + mixed[1].toLowerCase() + (mixed[2] || ''));
     const m = p.match(/^\/([a-z0-9-]+)(?:\/([A-Za-z0-9_-]+))?(\/?)$/);
     const c = m && findBySlug(m[1]);
     if (c) {
@@ -1289,7 +1292,7 @@ function sendFile(req, res, file, cache) {
     if (err || !st.isFile()) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
     const ext = path.extname(file).toLowerCase();
     const etag = 'W/"' + st.size.toString(16) + '-' + Math.floor(st.mtimeMs).toString(16) + '"';
-    if (cache === 'no-cache' && req.headers['if-none-match'] === etag) {
+    if (cache.indexOf('immutable') < 0 && req.headers['if-none-match'] === etag) {
       res.writeHead(304, Object.assign({ ETag: etag, 'Cache-Control': cache }, SEC_HEADERS));
       return res.end();
     }
@@ -1297,7 +1300,7 @@ function sendFile(req, res, file, cache) {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Content-Length': st.size,
       'Cache-Control': cache
-    }, cache === 'no-cache' ? { ETag: etag, 'Last-Modified': st.mtime.toUTCString() } : {}, SEC_HEADERS));
+    }, cache.indexOf('immutable') < 0 ? { ETag: etag, 'Last-Modified': st.mtime.toUTCString() } : {}, SEC_HEADERS));
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });
