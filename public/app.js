@@ -180,9 +180,18 @@
   }
   // Title and primary image come first, then the description. SolarGlow keeps its full marketing page.
   let contentFor = null, viewedFor = null, checkoutTracked = false;
+  // Plain products: the order form sits directly under the price in the hero; SolarGlow keeps it further down the page.
+  let orderHome = null;
+  function placeOrder(inHero) {
+    const order = $('#order'); if (!order) return;
+    if (!orderHome) orderHome = { parent: order.parentNode, next: order.nextSibling };
+    if (inHero) { const box = $('.hero__info .pricebox'); if (box && box.nextElementSibling !== order) box.after(order); }
+    else if (order.parentNode !== orderHome.parent) orderHome.parent.insertBefore(order, orderHome.next);
+  }
   function renderProductContent() {
     const p = state.product; if (!p) return;
     document.body.classList.toggle('plain', !p.rich);
+    placeOrder(!p.rich); $('#bottomCta').hidden = !!p.rich;
     $('#colorField').hidden = !p.colorOptions;
     renderVariants(); renderLanding(); renderProductReviews(); renderAddons();
     document.title = p.name + ' — Ghani Shop';
@@ -529,6 +538,18 @@
         .then(function (r) { if (!r.ok) throw new Error('cb'); lastOrder.cbSlot = slot; renderCallback(); })
         .catch(function () { const d = $('#cbDone'); d.textContent = t('ok.cb.err'); d.hidden = false; });
     });
+
+    // plain products: hide the floating "Order now" bar while the order form (hero) or the bottom CTA is on screen
+    (function () {
+      const bar = $('.sticky'), o = $('#order'), b = $('#bottomCta');
+      if (!bar || !o || !b || !('IntersectionObserver' in window)) return;
+      const seen = new Set();
+      const io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+        bar.classList.toggle('is-off', document.body.classList.contains('plain') && seen.size > 0);
+      }, { threshold: 0.15 });
+      io.observe(o); io.observe(b);
+    })();
 
     loadConfig();
     setInterval(loadConfig, 20000);

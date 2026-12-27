@@ -328,3 +328,17 @@ html[data-product="socket-wrench"] .stage .scene--img{object-fit:contain}
 
 .logo__img{height:46px;width:auto;display:block}
 .footer__logo{background:#fff;border-radius:12px;padding:6px 10px;display:inline-flex}.footer__logo img{height:44px;width:auto;display:block}
+
+/* plain products: order form right under the price (hero), reviews last, bottom CTA back up to #order */
+.plain .hero__info #order{padding:0;background:none;margin:18px 0 0}
+.plain .hero__info #order .container{padding:0;max-width:none}
+.plain .hero__info #order .head{margin-bottom:12px;text-align:start}
+.plain .hero__info #order .head .eyebrow,.plain .hero__info #order .head .muted{display:none}
+.plain .hero__info #order .head h2{font-size:1.25rem;margin:0}
+.plain .hero__info > a.btn--lg[href="#order"]{display:none}
+.bottomcta{padding:28px 0 36px;text-align:center}
+.bottomcta .btn{font-size:1.15rem;padding-block:1.1rem}
+.bottomcta p{margin:.7rem 0 0}
+@media(max-width:760px){.bottomcta{padding-bottom:84px}}
+
+.sticky.is-off{display:none!important}
