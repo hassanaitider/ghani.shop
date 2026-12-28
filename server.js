@@ -5,6 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const GS = require('./public/shared.js');
 const SOCKET_WRENCH = require('./socket-wrench-data.js'); // ad-landing product (data only)
+const INSPECT_PEN = require('./inspect-pen-data.js'); // InspectPro LED inspection pen (data only)
 const SW_COUNTRIES = ['KE', 'TZ', 'UG']; // Swahili-speaking markets: the product page offers a Swahili version there
 // Swahili captions for the transparent-bag landing page (Kenya, Tanzania, Uganda). The infographics themselves stay in English;
 // these captions show next to each of the 3 images when the visitor picks Swahili. Texts come from the transparent-bag Swahili captions.
@@ -409,6 +410,24 @@ function startupSync() {
       stock: 500, price: unit, compare: 0, shipping: 0, freeShippingQty: 1
     });
     added.push(code + ':socket-wrench');
+  });
+  // "InspectPro" LED inspection pen: one plain product per market, once per country (never re-created if the admin deletes it)
+  db.countries.forEach(function (c) {
+    const m = INSPECT_PEN.markets[c.code];
+    if (!m || c.ipSeeded) return;
+    c.ipSeeded = true;
+    if (findProduct(c.code, INSPECT_PEN.id)) return;
+    const cat = findCategory(c.code.toLowerCase() + '-gadgets') || categoriesOf(c.code)[0];
+    const total = function (qty, off) { return Math.round(m.price * qty * (1 - off) / m.step) * m.step; };
+    db.products.push({
+      id: INSPECT_PEN.id, countryCode: c.code, categoryId: cat ? cat.id : null, active: true, unlisted: false, rich: false,
+      name: INSPECT_PEN.name, nameFr: INSPECT_PEN.nameFr, description: INSPECT_PEN.description, descriptionFr: INSPECT_PEN.descriptionFr,
+      image: INSPECT_PEN.image, imageFr: INSPECT_PEN.imageFr, colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
+      bundles: swBundles(c.code, [m.price, total(2, 0.1), total(3, 0.2)]), crossSellIds: [], reviews: [],
+      landing: INSPECT_PEN.landing.map(function (b) { return Object.assign({}, b); }),
+      stock: 500, price: m.price, compare: Math.round(m.price * 1.5 / m.step) * m.step, shipping: 0, freeShippingQty: 1
+    });
+    added.push(c.code + ':inspect-pen');
   });
   save();
   if (added.length) console.log('Added countries: ' + added.join(', '));
