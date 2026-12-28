@@ -367,6 +367,14 @@ function startupSync() {
     }
   });
 
+  // "Socket wrench" in South Africa (799 R) and Zimbabwe ($38): 2 pieces -10%, 3 pieces -20% (once)
+  db.products.forEach(function (p) {
+    const m = SOCKET_WRENCH.markets[p.countryCode];
+    if (p.id === SOCKET_WRENCH.id && (p.countryCode === 'ZA' || p.countryCode === 'ZW') && m && !p.swZaZwPriceV1) {
+      p.swZaZwPriceV1 = true; p.price = m.prices[0]; p.bundles = swBundles(p.countryCode, m.prices);
+    }
+  });
+
   // Transparent bag in Kenya, Tanzania and Uganda: Swahili captions (once)
   db.products.forEach(function (p) {
     if (p.id === 'sacs-pvc' && !p.sacsSwV1) { p.sacsSwV1 = true; if (SW_COUNTRIES.indexOf(p.countryCode) >= 0) p.sw = SACS_SW; }

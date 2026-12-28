@@ -18,6 +18,22 @@ module.exports = {
         145300
       ]
     },
+    "ZA": {
+      "currency": "ZAR",
+      "prices": [
+        799,
+        1438,
+        1918
+      ]
+    },
+    "ZW": {
+      "currency": "USD",
+      "prices": [
+        38,
+        68.4,
+        91.2
+      ]
+    },
     "ZM": {
       "currency": "ZMW",
       "prices": [
