@@ -29,7 +29,7 @@ module.exports = {
     .concat(photos.map(function (p, i) { return block(p.t, p.tf, p.d, p.df, M + 'photo-' + (i + 1) + '.webp'); })),
   markets: {
     CI: { price: 22000, step: 100 }, SN: { price: 22000, step: 100 }, ML: { price: 22000, step: 100 }, BF: { price: 22000, step: 100 },
-    CM: { price: 22000, step: 100 }, GA: { price: 22000, step: 100 }, CG: { price: 22000, step: 100 }, CD: { price: 87000, step: 100 },
+    CM: { price: 22000, step: 100 }, TD: { price: 22000, step: 100 }, CF: { price: 22000, step: 100 }, GQ: { price: 22000, step: 100 }, GA: { price: 22000, step: 100 }, CG: { price: 22000, step: 100 }, CD: { price: 87000, step: 100 },
     GN: { price: 329000, step: 100 }, ZM: { price: 750, step: 5 }, TZ: { price: 87000, step: 100 }, KE: { price: 4200, step: 10 },
     UG: { price: 135000, step: 100 }, GH: { price: 399, step: 1 }, SS: { price: 45000, step: 100 }, ZA: { price: 599, step: 1 }, ZW: { price: 30, step: 1 }
   }
