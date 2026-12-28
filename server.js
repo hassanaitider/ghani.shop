@@ -91,7 +91,7 @@ function SACS_BUNDLES(labels) {
   ];
 }
 // English-speaking markets: local price of the pack of 2 (usual price = x1.5, same ratio as 29999 / 19999 CFA)
-const SACS_EN_PRICES = { TZ: 81999, KE: 3999, ZM: 699, UG: 13499, SS: 3999, GH: 359, GN: 330000 };
+const SACS_EN_PRICES = { TZ: 81999, KE: 3999, ZM: 699, UG: 13499, SS: 3999, GH: 359, GN: 330000, ZA: 649, ZW: 35 };
 const SACS_GN_PRICE = 330000;
 // The French infographics carry their text inside the image, so the English page uses the same sections as text blocks.
 function SACS_EN_TEXT_LANDING() {
@@ -133,7 +133,7 @@ const TARGET_COUNTRIES = [
   ['CI', 'cote-divoire'], ['SN', 'senegal'], ['GN', 'guinea'],
   ['CM', 'cameroun'], ['CF', 'centrafrique'], ['TD', 'tchad'], ['GA', 'gabon'], ['CG', 'congo'], ['GQ', 'guinee-equatoriale'],
   ['CD', 'rd-congo'], ['ML', 'mali'], ['BF', 'burkina-faso'],
-  ['KE', 'kenya'], ['TZ', 'tanzania'], ['ZM', 'zambia'], ['GH', 'ghana'], ['UG', 'uganda'], ['SS', 'south-sudan'],
+  ['KE', 'kenya'], ['TZ', 'tanzania'], ['ZM', 'zambia'], ['ZA', 'south-africa'], ['ZW', 'zimbabwe'], ['GH', 'ghana'], ['UG', 'uganda'], ['SS', 'south-sudan'],
   ['SK', 'slovakia'], ['SI', 'slovenia'], ['ES', 'spain'], ['AT', 'austria'], ['BG', 'bulgaria'], ['HR', 'croatia'],
   ['CZ', 'czech-republic'], ['FR', 'france'], ['DE', 'germany'], ['GR', 'greece'], ['HU', 'hungary'], ['IT', 'italy'],
   ['MK', 'north-macedonia'], ['PL', 'poland'], ['PT', 'portugal'], ['RO', 'romania']
@@ -475,7 +475,7 @@ const MIME = {
   '.gif': 'image/gif', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm',
   '.ico': 'image/x-icon'
 };
-const GOOGLE_ADS_TLDS = ['google.com', 'google.fr', 'google.sn', 'google.ci', 'google.cm', 'google.cf', 'google.td', 'google.ga', 'google.cg', 'google.gq', 'google.cd', 'google.ml', 'google.bf', 'google.gn', 'google.co.tz', 'google.co.ke', 'google.co.zm', 'google.co.ug', 'google.com.gh', 'google.co.ma', 'google.com.ng', 'google.co.za'];
+const GOOGLE_ADS_TLDS = ['google.com', 'google.fr', 'google.sn', 'google.ci', 'google.cm', 'google.cf', 'google.td', 'google.ga', 'google.cg', 'google.gq', 'google.cd', 'google.ml', 'google.bf', 'google.gn', 'google.co.tz', 'google.co.ke', 'google.co.zm', 'google.co.ug', 'google.com.gh', 'google.co.ma', 'google.com.ng', 'google.co.za', 'google.co.zw'];
 const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',

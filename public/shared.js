@@ -83,6 +83,7 @@
     ['SK', 'Slovakia', 'Slovaquie', 'eeurope', 'EUR', '421'],
     ['TZ', 'Tanzania', 'Tanzanie', 'africa', 'TZS', '255'],
     ['ZM', 'Zambia', 'Zambie', 'africa', 'ZMW', '260'],
+    ['ZW', 'Zimbabwe', 'Zimbabwe', 'africa', 'USD', '263'],
     ['UG', 'Uganda', 'Ouganda', 'africa', 'UGX', '256'],
     ['SS', 'South Sudan', 'Soudan du Sud', 'africa', 'SSP', '211'],
     ['SI', 'Slovenia', 'Slovénie', 'eeurope', 'EUR', '386'],

@@ -20,7 +20,7 @@ if (!(q.total > 0) || q.currency !== 'MAD') { failed = true; console.error('FAIL
 // [code, currency, dial] for every target country
 const TARGETS = [
   ['MA', 'MAD', '212'], ['CI', 'XOF', '225'], ['GA', 'XAF', '241'], ['ML', 'XOF', '223'], ['BF', 'XOF', '226'], ['SN', 'XOF', '221'],
-  ['KE', 'KES', '254'], ['TZ', 'TZS', '255'], ['ZM', 'ZMW', '260'], ['GH', 'GHS', '233'], ['UG', 'UGX', '256'], ['SS', 'SSP', '211'],
+  ['KE', 'KES', '254'], ['TZ', 'TZS', '255'], ['ZM', 'ZMW', '260'], ['GH', 'GHS', '233'], ['UG', 'UGX', '256'], ['SS', 'SSP', '211'], ['ZA', 'ZAR', '27'], ['ZW', 'USD', '263'],
   ['SK', 'EUR', '421'], ['SI', 'EUR', '386'], ['ES', 'EUR', '34'], ['AT', 'EUR', '43'], ['BG', 'BGN', '359'], ['HR', 'EUR', '385'],
   ['CZ', 'CZK', '420'], ['FR', 'EUR', '33'], ['DE', 'EUR', '49'], ['GR', 'EUR', '30'], ['HU', 'HUF', '36'], ['IT', 'EUR', '39'],
   ['MK', 'MKD', '389'], ['PL', 'PLN', '48'], ['PT', 'EUR', '351'], ['RO', 'RON', '40']
