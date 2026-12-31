@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const GS = require('./public/shared.js');
 const SOCKET_WRENCH = require('./socket-wrench-data.js'); // ad-landing product (data only)
 const INSPECT_PEN = require('./inspect-pen-data.js'); // InspectPro LED inspection pen (data only)
+const PILE = require('./pile-data.js'); // rechargeable Type-C batteries (data only)
 const SW_COUNTRIES = ['KE', 'TZ', 'UG']; // Swahili-speaking markets: the product page offers a Swahili version there
 // Swahili captions for the transparent-bag landing page (Kenya, Tanzania, Uganda). The infographics themselves stay in English;
 // these captions show next to each of the 3 images when the visitor picks Swahili. Texts come from the transparent-bag Swahili captions.
@@ -429,6 +430,25 @@ function startupSync() {
     });
     added.push(c.code + ':inspect-pen');
   });
+  // Rechargeable Type-C batteries: one plain product per market, once per country (never re-created if the admin deletes it)
+  db.countries.forEach(function (c) {
+    const m = PILE.markets[c.code];
+    if (!m || c.pileSeeded) return;
+    c.pileSeeded = true;
+    if (findProduct(c.code, PILE.id)) return;
+    const cat = findCategory(c.code.toLowerCase() + '-gadgets') || categoriesOf(c.code)[0];
+    const total = function (qty, off) { return Math.round(m.price * qty * (1 - off) / m.step) * m.step; };
+    db.products.push({
+      id: PILE.id, countryCode: c.code, categoryId: cat ? cat.id : null, active: true, unlisted: false, rich: false,
+      name: PILE.name, nameFr: PILE.nameFr, description: PILE.description, descriptionFr: PILE.descriptionFr,
+      image: PILE.image, imageFr: '', colorOptions: false, gallery: [], sizesEnabled: false, sizes: ['S', 'M', 'L', 'XL'],
+      bundles: swBundles(c.code, [m.price, total(2, 0.1), total(3, 0.2)]).map(function (b, i) { b.label = PILE.labels[GS.isFrancophone(c.code) ? 'fr' : 'en'][i]; return b; }), crossSellIds: [], reviews: [],
+      landing: PILE.landing.map(function (b) { return Object.assign({}, b); }), faq: PILE.faq, trust: PILE.trust,
+      sw: SW_COUNTRIES.indexOf(c.code) >= 0 ? PILE.sw : null,
+      stock: 500, price: m.price, compare: Math.round(m.price * 1.5 / m.step) * m.step, shipping: 0, freeShippingQty: 1
+    });
+    added.push(c.code + ':pile-rechargeable');
+  });
   save();
   if (added.length) console.log('Added countries: ' + added.join(', '));
 }
@@ -447,7 +467,7 @@ function publicProduct(p) {
     id: p.id, name: fr ? (p.nameFr || p.name) : p.name, description: fr ? (p.descriptionFr || p.description) : p.description,
     image: fr ? (p.imageFr || p.image) : p.image, colorOptions: p.colorOptions, rich: p.rich, categoryId: p.categoryId,
     gallery: fr ? gal.map(function (u, i) { return galFr[i] || u; }) : gal,
-    sizesEnabled: p.sizesEnabled, sizes: p.sizes, bundles: p.bundles, crossSellIds: p.crossSellIds, reviews: p.reviews || [], sw: p.sw || null,
+    sizesEnabled: p.sizesEnabled, sizes: p.sizes, bundles: p.bundles, crossSellIds: p.crossSellIds, reviews: p.reviews || [], sw: p.sw || null, faq: p.faq || null, trust: p.trust || null,
     landing: (p.landing || []).map(function (x) {
       return fr ? { title: x.titleFr || x.title, text: x.textFr || x.text, media: x.mediaFr || x.media } : { title: x.title, text: x.text, media: x.media };
     }),

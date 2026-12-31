@@ -299,6 +299,8 @@ svg{display:block}
 /* socket wrench: its first image is a square photo, shown whole instead of cropped to 16:10 */
 html[data-product="socket-wrench"] .stage{aspect-ratio:1/1;background:#fff}
 html[data-product="inspect-pen"] .stage{aspect-ratio:1/1;background:#0b1220}
+html[data-product="pile-rechargeable"] .stage{aspect-ratio:1/1;background:#fff}
+html[data-product="pile-rechargeable"] .stage .scene--img{object-fit:contain}
 html[data-product="inspect-pen"] .stage .scene--img{object-fit:contain}
 html[data-product="socket-wrench"] .stage .scene--img{object-fit:contain}
 .thumb--img{padding:0;overflow:hidden;width:72px;height:72px;flex:0 0 auto}

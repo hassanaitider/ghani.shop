@@ -193,7 +193,7 @@
     document.body.classList.toggle('plain', !p.rich);
     placeOrder(!p.rich); $('#bottomCta').hidden = !!p.rich;
     $('#colorField').hidden = !p.colorOptions;
-    renderVariants(); renderLanding(); renderProductReviews(); renderAddons();
+    renderVariants(); renderLanding(); renderProductReviews(); renderTrust(); renderProductFaq(); renderAddons();
     document.title = p.name + ' — Ghani Shop';
     if (contentFor !== p.id && !p.rich) {
       const h1 = $('.hero__info h1'), lead = $('.hero__info .lead');
@@ -230,6 +230,37 @@
         (b.media ? '<div class="lp__media"><img src="' + esc(b.media) + '" alt="' + esc(b.title) + '" loading="lazy"></div>' : '') +
         '<div class="lp__text">' + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div></div></div>';
     }).join('');
+  }
+  // product-specific trust badges (default badges come from the page itself) and FAQ, each text in en / fr / sw
+  let trustDefault = null;
+  function renderTrust() {
+    const ul = $('.hero__info .trust'); if (!ul) return;
+    if (trustDefault === null) trustDefault = ul.innerHTML;
+    const list = state.product && state.product.trust;
+    if (!list || !list.length) {
+      if (ul.dataset.custom) { ul.innerHTML = trustDefault; delete ul.dataset.custom; i18n.apply(ul); paintIcons(ul); }
+      return;
+    }
+    const lg = i18n.get();
+    ul.dataset.custom = '1';
+    ul.innerHTML = list.map(function (i) { return '<li><span data-icon="' + esc(i.icon) + '"></span><span>' + esc(i.t[lg] || i.t.en) + '</span></li>'; }).join('');
+    paintIcons(ul);
+  }
+  let faqSig = '';
+  function renderProductFaq() {
+    const list = (state.product && state.product.faq) || [];
+    const sec = $('#productFaq');
+    sec.hidden = !list.length;
+    if (!list.length) { faqSig = ''; return; }
+    const lg = i18n.get(), sig = lg + JSON.stringify(list);
+    if (sig === faqSig) return;
+    faqSig = sig;
+    $('#pfTitle').textContent = lg === 'fr' ? 'Vos questions, nos réponses' : lg === 'sw' ? 'Maswali yako, majibu yetu' : 'Your questions, answered';
+    $('#pfList').innerHTML = list.map(function (f) {
+      return '<div class="faq__item"><button type="button" class="faq__q" aria-expanded="false"><span>' + esc(f.q[lg] || f.q.en) + '</span><i data-icon="plus"></i></button>' +
+        '<div class="faq__a"><p>' + esc(f.a[lg] || f.a.en) + '</p></div></div>';
+    }).join('');
+    paintIcons($('#pfList'));
   }
   // customer reviews carried by the product (original text, French translation in francophone view)
   function renderProductReviews() {
@@ -502,6 +533,13 @@
       if (m) { state.mediaIdx = Number(m.dataset.media); renderGallery(); return; }
       const b = e.target.closest('[data-scene]'); if (!b) return;
       state.scene = b.dataset.scene; renderGallery();
+    });
+    $('#pfList').addEventListener('click', function (e) {
+      const btn = e.target.closest('.faq__q'); if (!btn) return;
+      const item = btn.parentNode, a = $('.faq__a', item), open = !item.classList.contains('is-open');
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      a.style.maxHeight = open ? a.scrollHeight + 'px' : null;
     });
     $('#addons').addEventListener('click', function (e) {
       const b = e.target.closest('[data-addon]'); if (!b) return;
