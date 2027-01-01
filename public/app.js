@@ -459,8 +459,10 @@
     const payload = {
       name: form.elements.name.value, phone: form.elements.phone.value, country: form.elements.country.value,
       city: form.elements.city.value, address: form.elements.address.value, website: form.elements.website.value,
-      productId: state.product && state.product.id, color: form.elements.color.value, size: form.elements.size.value, addons: Array.from(state.addons), qty: state.qty, cross: Array.from(state.cross), lang: i18n.get()
+      productId: state.product && state.product.id, color: form.elements.color.value, size: form.elements.size.value, addons: Array.from(state.addons), qty: state.qty, cross: Array.from(state.cross), lang: i18n.get(),
+      eventId: purchaseEventId
     };
+    Object.assign(payload, window.fbIdentifiers()); // fbp / fbc for the server-side Conversions API event
     fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
       .then(function (r) {
@@ -490,10 +492,9 @@
   let lastOrder = null, purchaseEventId = null;
   function success(d) {
     lastOrder = d.order; if (state.product) state.product.stock = d.stock; renderStock();
-    trackPixel('Purchase', { value: d.order.amounts.total, currency: d.order.currency, content_ids: [state.product && state.product.id], content_type: 'product', num_items: d.order.qty }, purchaseEventId || window.newEventId('purchase'));
+    trackPixel('Purchase', { value: d.order.amounts.total, currency: d.order.currency, content_ids: [state.product && state.product.id], content_type: 'product', num_items: d.order.qty }, d.order.eventId || purchaseEventId);
     purchaseEventId = null;
     trackAdsConversion(d.order);
-    window.fbIdentifiers(); // refreshes the _fbp/_fbc copies kept in sessionStorage
     renderConfirm();
     $('#orderForm').hidden = true; $('#confirm').hidden = false;
     $('#confirm').scrollIntoView({ behavior: 'smooth', block: 'center' });

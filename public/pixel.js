@@ -27,13 +27,13 @@
     return fbc;
   }
   ensureFbc(); // before the pixel starts, so it reuses this value
-  /* { fbp, fbc } as plain strings (not hashed). Available for a server-side Conversions API call. */
+  /* { fbp, fbc } as plain strings (not hashed). Sent with the order for the server-side Conversions API call. */
   window.fbIdentifiers = function () {
     const fbp = getCookie('_fbp') || store('fbp');
     if (fbp) keep('fbp', fbp);
     return { fbp: fbp, fbc: ensureFbc() };
   };
-  /* one unique id per conversion, shared by the browser event and (if it is ever built) the server event, so Meta de-duplicates them */
+  /* one unique id per conversion, shared by the browser event and the server event, so Meta de-duplicates them */
   window.newEventId = function (prefix) {
     const rnd = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
     return (prefix || 'evt') + '_' + rnd;

@@ -15,6 +15,8 @@ node server.js            # or: npm start
 
 **Admin password:** set `ADMIN_PASSWORD` (and optionally `PORT`) as environment variables. If not set, a random password is generated on first run and saved in `DATA_DIR/admin-password.txt`.
 
+**Meta Conversions API:** set `META_PIXEL_ID` and `META_CAPI_TOKEN` as environment variables to send each order's `Purchase` event from the server too (same `event_id` as the browser Pixel, so Meta counts it once). `META_PIXEL_ID`, when set, replaces the Pixel ID saved in the admin settings. Without both variables only the browser Pixel is used.
+
 **Storage:** everything (countries, per-country catalogs, orders) is in `DATA_DIR/store.json`. `DATA_DIR` defaults to `./data`; on Render it points at the persistent disk (see `render.yaml`). On first start with no countries, Morocco, Côte d'Ivoire, Gabon, Mali, Burkina Faso and Senegal are seeded.
 
 `npm run build` checks that every script parses and that the shared pricing model works (there is no TypeScript or bundler).

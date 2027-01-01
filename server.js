@@ -738,7 +738,7 @@ setInterval(function () { hits.clear(); }, 3600 * 1000).unref();
 /* ---------- order logic ---------- */
 function holdsStock(status) { return status !== 'cancelled' && status !== 'returned'; }
 
-function createOrder(b) {
+function createOrder(b, meta) {
   const errors = {};
   const name = clean(b.name, 80);
   const phoneDigits = clean(b.phone, 25).replace(/\D/g, '');
@@ -811,9 +811,12 @@ function createOrder(b) {
   db.orders.unshift(order);
   save();
   exportOrderToSheet(order);
+  // the id the page generated for its Pixel event; made here if it sent none, and returned so the page uses the same one
+  const eventId = /^[\w-]{8,100}$/.test(String(b.eventId || '')) ? String(b.eventId) : 'purchase_' + crypto.randomUUID();
+  sendMetaPurchase(order, eventId, meta);
   return { status: 201, body: { order: {
     id: order.id, qty: order.qty, cross: order.cross, currency: order.currency,
-    amounts: order.amounts, name: name, phone: phone, city: city, country: country.code, cbToken: order.cbToken
+    amounts: order.amounts, name: name, phone: phone, city: city, country: country.code, cbToken: order.cbToken, eventId: eventId
   }, stock: product.stock } };
 }
 
@@ -862,6 +865,76 @@ function exportOrderToSheet(o) {
   postToSheet(url, body)
     .catch(function () { return new Promise(function (r) { setTimeout(r, 2000); }).then(function () { return postToSheet(url, body); }); })
     .catch(function (e) { console.error('google sheets export failed', o.id, e.message); });
+}
+
+/* Meta Conversions API: the server-side copy of the browser's Pixel Purchase event. Both carry the same event_id, so Meta counts
+   the order once. On only when META_PIXEL_ID and META_CAPI_TOKEN are set in the host's environment (never in the repo; the token is
+   never logged). Like the Sheet export, a Meta problem must never fail an order. */
+const META_PIXEL_ID = /^\d{8,20}$/.test(String(process.env.META_PIXEL_ID || '').trim()) ? process.env.META_PIXEL_ID.trim() : '';
+const META_CAPI_TOKEN = String(process.env.META_CAPI_TOKEN || '').trim();
+// Meta matches on SHA-256 of the normalised value
+function metaHash(v) { return crypto.createHash('sha256').update(v, 'utf8').digest('hex'); }
+function cookieValue(req, name) {
+  const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; *)' + name + '=([^;]*)'));
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
+}
+// _fbp / _fbc look like fb.<n>.<timestamp ms>.<id>; anything else is dropped rather than sent to Meta
+function fbId(v) { v = String(v || ''); return v.length <= 600 && /^fb\.\d\.\d+\.[\w.-]+$/.test(v) ? v : ''; }
+// What the order request says about the visitor. The page sends fbp / fbc too, for browsers that did not keep the cookies.
+function metaContext(req, b) {
+  const referer = String(req.headers.referer || '');
+  return {
+    fbp: fbId(b.fbp) || fbId(cookieValue(req, '_fbp')),
+    fbc: fbId(b.fbc) || fbId(cookieValue(req, '_fbc')),
+    ip: clientIp(req),
+    userAgent: String(req.headers['user-agent'] || '').slice(0, 500),
+    url: /^https?:\/\//.test(referer) ? referer.slice(0, 1000) : ''
+  };
+}
+function metaPurchaseEvent(o, eventId, ctx) {
+  const userData = {
+    ph: [metaHash(o.customer.phone.replace(/\D/g, ''))], // with the country code, digits only
+    country: [metaHash(o.shipping.country.toLowerCase())]
+  };
+  // first name: the first word of the full name, lower case, without punctuation (accents and non-Latin letters stay)
+  const first = o.customer.name.toLowerCase().split(/\s+/)[0].replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+  if (first) userData.fn = [metaHash(first)];
+  if (ctx.ip) userData.client_ip_address = ctx.ip;
+  if (ctx.userAgent) userData.client_user_agent = ctx.userAgent;
+  if (ctx.fbp) userData.fbp = ctx.fbp;
+  if (ctx.fbc) userData.fbc = ctx.fbc;
+  const event = {
+    event_name: 'Purchase',
+    event_time: Math.floor(Date.parse(o.createdAt) / 1000),
+    event_id: eventId,
+    action_source: 'website',
+    user_data: userData,
+    custom_data: { value: o.amounts.total, currency: o.currency, content_ids: [o.productId], content_type: 'product', num_items: o.qty, order_id: o.id }
+  };
+  if (ctx.url) event.event_source_url = ctx.url;
+  return event;
+}
+async function postToMeta(event) {
+  const r = await fetch(`https://graph.facebook.com/v21.0/${META_PIXEL_ID}/events`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: [event], access_token: META_CAPI_TOKEN }), // in the body, so the token is never part of a URL
+    signal: AbortSignal.timeout(10000)
+  });
+  if (r.ok) return;
+  const d = await r.json().catch(function () { return {}; });
+  throw new Error(r.status + ' ' + String((d.error && d.error.message) || '').slice(0, 200));
+}
+function sendMetaPurchase(o, eventId, ctx) {
+  if (!META_PIXEL_ID || !META_CAPI_TOKEN) return;
+  const fail = function (e) { console.error('meta capi failed', o.id, String(e.message).split(META_CAPI_TOKEN).join('***')); };
+  try {
+    const event = metaPurchaseEvent(o, eventId, ctx);
+    postToMeta(event) // one retry: the same event_id cannot be counted twice
+      .catch(function () { return new Promise(function (r) { setTimeout(r, 2000); }).then(function () { return postToMeta(event); }); })
+      .catch(fail);
+  } catch (e) { fail(e); }
 }
 
 const CALLBACK_SLOTS = ['am', 'noon', 'pm']; // service hours 09:00-17:00: 09:00-12:00, 12:00-14:30, 14:30-17:00 (older orders may hold the retired keys morning/afternoon/evening)
@@ -1073,7 +1146,7 @@ async function handleApi(req, res, url) {
       }).map(publicCountry) });
     }
 
-    if (route === 'GET /api/pixel') return json(res, 200, { id: db.settings.metaPixelId || '' });
+    if (route === 'GET /api/pixel') return json(res, 200, { id: META_PIXEL_ID || db.settings.metaPixelId || '' });
 
     if (route === 'GET /api/config') {
       const slug = clean(url.searchParams.get('country'), 30).toLowerCase();
@@ -1092,7 +1165,7 @@ async function handleApi(req, res, url) {
       if (limited('order:' + ip, 10, 3600 * 1000)) return json(res, 429, { error: 'rate' });
       const b = await readBody(req);
       if (b.website) return json(res, 201, { order: { id: 'GS-0000' }, stock: 0 }); // honeypot
-      const r = createOrder(b);
+      const r = createOrder(b, metaContext(req, b));
       return json(res, r.status, r.body);
     }
 
@@ -1373,6 +1446,8 @@ server.listen(PORT, function () {
   console.log('Ghani Shop running:  http://localhost:' + PORT);
   console.log('Admin dashboard:     http://localhost:' + PORT + '/admin');
   console.log('Data directory:      ' + DATA_DIR);
+  console.log('Meta Conversions API: ' + (META_PIXEL_ID && META_CAPI_TOKEN ? 'on' : 'off (set META_PIXEL_ID and META_CAPI_TOKEN)'));
+  if (META_PIXEL_ID && db.settings.metaPixelId && db.settings.metaPixelId !== META_PIXEL_ID) console.warn('META_PIXEL_ID overrides the different Meta Pixel ID saved in the admin settings');
   if (generated) console.log('Admin password (generated, saved in ' + PW_FILE + '): ' + ADMIN_PASSWORD);
   else if (!process.env.ADMIN_PASSWORD) console.log('Admin password is in ' + PW_FILE);
 });

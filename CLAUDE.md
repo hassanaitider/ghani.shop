@@ -21,3 +21,9 @@
 - الخادم: Node.js (`server.js`) والواجهة في `public/`. البيانات تُحفظ في `data/` (قرص دائم على Render).
 - الأسعار بعملة كل دولة، ومنتجات وتصنيفات كل دولة مستقلة.
 - الدول الفرنكوفونية تعرض النسخة الفرنسية من المنتج (حقول `*Fr`)، والدول الناطقة بالإنجليزية لا تتغير.
+## Model Routing & Token Saving Rules
+- Use Opus only for complex architecture planning, deep debugging, or multi-file refactors.
+- Use Sonnet for normal coding, UI edits, and checkout/country page updates.
+- Use Haiku (or sub-agents with haiku) for simple searches, file lookups, translations, text edits, and git commands.
+- Be concise: show only diffs/changed lines before editing, no long explanations.
+- Never re-read unchanged files or scan the full project unless asked.
