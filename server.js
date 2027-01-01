@@ -430,6 +430,17 @@ function startupSync() {
     });
     added.push(c.code + ':inspect-pen');
   });
+  // Rechargeable batteries: capacity also shown in mAh in the specifications block (once per product)
+  db.products.forEach(function (p) {
+    if (p.id !== PILE.id || p.pileCapV1) return;
+    p.pileCapV1 = true;
+    const i = (p.landing || []).findIndex(function (b) { return b.title === 'Specifications'; });
+    if (i < 0) return;
+    const spec = PILE.landing[PILE.landing.length - 1];
+    p.landing[i].text = spec.text; p.landing[i].textFr = spec.textFr;
+    if (p.sw && p.sw.landing && p.sw.landing[i]) p.sw.landing[i].text = PILE.sw.landing[PILE.sw.landing.length - 1].text;
+  });
+
   // Rechargeable Type-C batteries: one plain product per market, once per country (never re-created if the admin deletes it)
   db.countries.forEach(function (c) {
     const m = PILE.markets[c.code];

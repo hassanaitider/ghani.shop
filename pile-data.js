@@ -34,9 +34,9 @@ const blocks = [
 ];
 
 const specs = {
-  en: ['Type: D size (R20) lithium rechargeable battery', 'Voltage: 1.5V constant output', 'Capacity: 12000mWh', 'Charging: built-in Type-C port, about 4 hours for a full charge', 'Lifespan: up to 1,200 recharges (manufacturer figure)', 'Holds its charge for 5 to 6 months when not in use', 'In the pack: 2 batteries and a Type-C cable'],
-  fr: ['Type : pile rechargeable lithium format D (R20)', 'Tension : 1,5V constante', 'Capacité : 12000mWh', 'Recharge : port Type-C intégré, environ 4 heures pour une charge complète', 'Durée de vie : jusqu’à 1 200 recharges (donnée du fabricant)', 'Garde sa charge pendant 5 à 6 mois quand on ne s’en sert pas', 'Dans le lot : 2 piles et un câble Type-C'],
-  sw: ['Aina: betri ya lithium inayochajiwa ya ukubwa wa D (R20)', 'Volti: 1.5V isiyobadilika', 'Uwezo: 12000mWh', 'Kuchaji: mlango wa Type-C ndani yake, takriban saa 4 kwa chaji kamili', 'Muda wa matumizi: hadi chaji 1,200 (kulingana na mtengenezaji)', 'Hudumisha chaji kwa miezi 5 hadi 6 isipotumika', 'Kwenye kifurushi: betri 2 na kebo ya Type-C']
+  en: ['Type: D size (R20) lithium rechargeable battery', 'Voltage: 1.5V constant output', 'Capacity: 12000mWh (8000 mAh)', 'Charging: built-in Type-C port, about 4 hours for a full charge', 'Lifespan: up to 1,200 recharges (manufacturer figure)', 'Holds its charge for 5 to 6 months when not in use', 'In the pack: 2 batteries and a Type-C cable'],
+  fr: ['Type : pile rechargeable lithium format D (R20)', 'Tension : 1,5V constante', 'Capacité : 12000mWh (8000 mAh)', 'Recharge : port Type-C intégré, environ 4 heures pour une charge complète', 'Durée de vie : jusqu’à 1 200 recharges (donnée du fabricant)', 'Garde sa charge pendant 5 à 6 mois quand on ne s’en sert pas', 'Dans le lot : 2 piles et un câble Type-C'],
+  sw: ['Aina: betri ya lithium inayochajiwa ya ukubwa wa D (R20)', 'Volti: 1.5V isiyobadilika', 'Uwezo: 12000mWh (8000 mAh)', 'Kuchaji: mlango wa Type-C ndani yake, takriban saa 4 kwa chaji kamili', 'Muda wa matumizi: hadi chaji 1,200 (kulingana na mtengenezaji)', 'Hudumisha chaji kwa miezi 5 hadi 6 isipotumika', 'Kwenye kifurushi: betri 2 na kebo ya Type-C']
 };
 const faq = [
   { q: L('How does cash on delivery work?', 'Comment fonctionne le paiement à la livraison ?', 'Malipo ukipokea hufanyaje?'),
