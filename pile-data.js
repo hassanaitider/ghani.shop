@@ -85,10 +85,9 @@ module.exports = {
     name: 'Betri zinazochajiwa, Type-C 1.5V, 12000mWh (ukubwa wa D)',
     description: 'Betri za lithium zinazochajiwa za ukubwa wa D, 1.5V, zenye mlango wa Type-C ndani yake. Zichaji kwenye mlango wowote wa USB, bila kituo cha kuchaji. Lipa ukipokea.',
     bundles: ['Kifurushi 1 (betri 2)', 'Vifurushi 2 (betri 4)', 'Vifurushi 3 (betri 6)'],
-    landing: blocks.map(function (b) { return { title: b.sw[0], text: b.sw[1] }; }).concat([{ title: 'Vipimo', text: specs.sw.join('\n') }])
+    landing: blocks.map(function (b) { return { title: b.sw[0], text: b.sw[1] }; })
   },
-  landing: blocks.map(function (b) { return { title: b.en[0], text: b.en[1], media: M + b.media, titleFr: b.fr[0], textFr: b.fr[1], mediaFr: '' }; })
-    .concat([{ title: 'Specifications', text: specs.en.join('\n'), media: '', titleFr: 'Caractéristiques', textFr: specs.fr.join('\n'), mediaFr: '' }]),
+  landing: blocks.map(function (b) { return { title: b.en[0], text: b.en[1], media: M + b.media, titleFr: b.fr[0], textFr: b.fr[1], mediaFr: '' }; }),
   labels: { en: ['1 pack (2 batteries)', '2 packs (4 batteries)', '3 packs (6 batteries)'], fr: ['1 lot (2 piles)', '2 lots (4 piles)', '3 lots (6 piles)'] },
   faq: faq,
   trust: trust,

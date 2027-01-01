@@ -430,15 +430,13 @@ function startupSync() {
     });
     added.push(c.code + ':inspect-pen');
   });
-  // Rechargeable batteries: capacity also shown in mAh in the specifications block (once per product)
+  // Rechargeable batteries: the "Specifications" block is removed from the page (once per product)
   db.products.forEach(function (p) {
-    if (p.id !== PILE.id || p.pileCapV1) return;
-    p.pileCapV1 = true;
-    const i = (p.landing || []).findIndex(function (b) { return b.title === 'Specifications'; });
-    if (i < 0) return;
-    const spec = PILE.landing[PILE.landing.length - 1];
-    p.landing[i].text = spec.text; p.landing[i].textFr = spec.textFr;
-    if (p.sw && p.sw.landing && p.sw.landing[i]) p.sw.landing[i].text = PILE.sw.landing[PILE.sw.landing.length - 1].text;
+    if (p.id !== PILE.id || p.pileNoSpecV1) return;
+    p.pileNoSpecV1 = true;
+    const isSpec = function (b) { return b && (b.title === 'Specifications' || b.titleFr === 'Caractéristiques' || b.title === 'Vipimo'); };
+    p.landing = (p.landing || []).filter(function (b) { return !isSpec(b); });
+    if (p.sw && p.sw.landing) p.sw.landing = p.sw.landing.filter(function (b) { return !isSpec(b); });
   });
 
   // Rechargeable Type-C batteries: one plain product per market, once per country (never re-created if the admin deletes it)
